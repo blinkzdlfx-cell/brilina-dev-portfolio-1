@@ -709,6 +709,33 @@ adminRoutes.delete('/messages/:id', async (c) => {
   return c.json({ ok: true });
 });
 
+function isValidMediaPayload(bytes: Uint8Array, mimeType: string): boolean {
+  const ascii = (start: number, end: number) =>
+    new TextDecoder().decode(bytes.subarray(start, end));
+
+  switch (mimeType) {
+    case 'image/jpeg':
+      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case 'image/png':
+      return bytes.length >= 8 &&
+        bytes[0] === 0x89 && ascii(1, 4) === 'PNG' &&
+        bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+    case 'image/webp':
+      return ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
+    case 'image/avif':
+      return ascii(4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(8, 12));
+    case 'image/svg+xml': {
+      const head = ascii(0, Math.min(bytes.length, 8192));
+      return /^\\s*(?:<\\?xml[^>]*>\\s*)?<svg[\\s>]/i.test(head) &&
+        !/<script|<foreignObject|on[a-z]+\\s*=|javascript:/i.test(head);
+    }
+    case 'application/pdf':
+      return ascii(0, 5) === '%PDF-';
+    default:
+      return false;
+  }
+}
+
 /* ---------------- MEDIA LIBRARY ---------------- */
 adminRoutes.get('/media', async (c) => {
   const db = getDb(c.env);
@@ -771,6 +798,9 @@ adminRoutes.post('/media/upload', async (c) => {
 
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isValidMediaPayload(bytes, file.type)) {
+      return c.json({ error: 'The file contents do not match the selected media type.' }, 400);
+    }
     await uploadStorageObject(c.env, storagePath, bytes, file.type);
 
     const responseDownloadUrl =
