@@ -46,3 +46,6 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Cloudflare Worker deployment dry run
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
