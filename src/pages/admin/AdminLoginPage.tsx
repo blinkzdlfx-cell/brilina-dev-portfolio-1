@@ -8,7 +8,7 @@ import { Label } from '../../components/ui/label';
 import { useAuth } from '../../hooks/useAuth';
 
 export function AdminLoginPage() {
-  const { user, isAdmin, loading, firebaseConfigured, signIn, sendPasswordReset } = useAuth();
+  const { user, isAdmin, loading, authConfigured, signIn, sendPasswordReset } = useAuth();
   const [mode, setMode] = useState<'login' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +31,7 @@ export function AdminLoginPage() {
 
     if (!firebaseConfigured) {
       setError(
-        'Administrator sign-in is temporarily unavailable. Please try again later.'
+        'Neon administrator sign-in is not configured yet. Please check the application environment.'
       );
       return;
     }
