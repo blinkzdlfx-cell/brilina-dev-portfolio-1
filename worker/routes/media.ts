@@ -33,6 +33,7 @@ publicMediaRoutes.get('/:id', async (c) => {
       'Content-Length': String(bytes.byteLength),
       'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
       'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
       'Content-Disposition': 'inline',
     });
     if (stored.ETag) headers.set('ETag', stored.ETag);
