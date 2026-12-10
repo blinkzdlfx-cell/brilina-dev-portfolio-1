@@ -118,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const sendPasswordReset = async (email: string) => {
     const result = await authClient.requestPasswordReset({
       email,
-      redirectTo: new URL('/admin/login', window.location.origin).toString(),
+      redirectTo: new URL('/admin/reset-password', window.location.origin).toString(),
     });
     if (result.error) throw new Error(result.error.message || 'Unable to request a password reset.');
   };
