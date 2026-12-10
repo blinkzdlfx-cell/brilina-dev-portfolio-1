@@ -13,7 +13,6 @@ test('validateNeonAuthClaims accepts a verified administrator from the configure
       iat: now - 30,
       email: 'owner@example.com',
       emailVerified: true,
-      role: 'authenticated',
     },
     'https://auth.example.neon.tech/portfolio/auth',
     'owner@example.com',
