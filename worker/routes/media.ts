@@ -28,6 +28,8 @@ publicMediaRoutes.get('/:id', async (c) => {
     if (!stored.Body) return c.json({ error: 'Media object not found.' }, 404);
 
     const bytes = await stored.Body.transformToByteArray();
+    const responseBody = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(responseBody).set(bytes);
     const headers = new Headers({
       'Content-Type': asset.mimeType,
       'Content-Length': String(bytes.byteLength),
@@ -39,7 +41,7 @@ publicMediaRoutes.get('/:id', async (c) => {
     if (stored.ETag) headers.set('ETag', stored.ETag);
     if (stored.LastModified) headers.set('Last-Modified', stored.LastModified.toUTCString());
 
-    return new Response(bytes, { status: 200, headers });
+    return new Response(responseBody, { status: 200, headers });
   } catch (error) {
     console.error('Neon Object Storage public read failed:', error instanceof Error ? error.message : 'Unknown error');
     return c.json({ error: 'Unable to retrieve this media asset.' }, 502);
