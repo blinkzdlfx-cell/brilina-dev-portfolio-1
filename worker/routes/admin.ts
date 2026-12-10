@@ -761,7 +761,7 @@ adminRoutes.post('/media/upload', async (c) => {
       .slice(0, 180) || 'portfolio-upload';
   const id = crypto.randomUUID();
   const storagePath = `portfolio/${visibilityValue}/${id}-${safeFileName}`;
-  const downloadUrl = new URL(`/api/public/media/${id}`, c.req.url).toString();
+  const downloadUrl = `/api/public/media/${id}`;
   const altText = String(form.get('altText') || '').trim().slice(0, 300);
   const caption = String(form.get('caption') || '').trim().slice(0, 500);
   const widthValue = Number(form.get('width'));
@@ -773,6 +773,10 @@ adminRoutes.post('/media/upload', async (c) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     await uploadStorageObject(c.env, storagePath, bytes, file.type);
 
+    const responseDownloadUrl =
+      visibilityValue === 'public'
+        ? downloadUrl
+        : await createStorageDownloadUrl(c.env, storagePath, 3600);
     const db = getDb(c.env);
     const [created] = await db
       .insert(schema.mediaAssets)
@@ -804,10 +808,7 @@ adminRoutes.post('/media/upload', async (c) => {
 
     const item = {
       ...created,
-      downloadUrl:
-        created.visibility === 'public'
-          ? downloadUrl
-          : await createStorageDownloadUrl(c.env, created.storagePath, 3600),
+      downloadUrl: responseDownloadUrl,
     };
     return c.json({ item }, 201);
   } catch (error) {
