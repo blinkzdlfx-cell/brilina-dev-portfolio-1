@@ -15,15 +15,19 @@ async function startServer() {
 
   const workerEnv: WorkerEnv = {
     DATABASE_URL: process.env.DATABASE_URL,
-    FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
-    FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL,
-    FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY,
+    NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+    NEON_AUTH_JWKS_URL: process.env.NEON_AUTH_JWKS_URL,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+    AWS_ENDPOINT_URL_S3: process.env.AWS_ENDPOINT_URL_S3,
+    AWS_REGION: process.env.AWS_REGION,
+    NEON_STORAGE_BUCKET: process.env.NEON_STORAGE_BUCKET,
     ENVIRONMENT: isProd ? 'production' : 'preview',
-    APP_URL: process.env.APP_URL,
+    APP_URL: process.env.APP_URL || 'http://localhost:3000',
   };
 
-  // Forward all /api/* traffic to the Cloudflare Worker Hono app
+  // Forward all /api/* traffic to the Cloudflare Worker Hono app.
   app.use('/api', async (req, res, next) => {
     try {
       const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
@@ -40,9 +44,9 @@ async function startServer() {
       }
 
       const headers = new Headers();
-      for (const [k, v] of Object.entries(req.headers)) {
-        if (typeof v === 'string') headers.set(k, v);
-        else if (Array.isArray(v)) headers.set(k, v.join(', '));
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (typeof value === 'string') headers.set(key, value);
+        else if (Array.isArray(value)) headers.set(key, value.join(', '));
       }
 
       const webRequest = new Request(url.toString(), {
@@ -53,11 +57,9 @@ async function startServer() {
 
       const response = await workerApp.fetch(webRequest, workerEnv);
       res.status(response.status);
-      response.headers.forEach((value, key) => {
-        res.setHeader(key, value);
-      });
-      const arrayBuf = await response.arrayBuffer();
-      res.send(Buffer.from(arrayBuf));
+      response.headers.forEach((value, key) => res.setHeader(key, value));
+      const arrayBuffer = await response.arrayBuffer();
+      res.send(Buffer.from(arrayBuffer));
     } catch (err) {
       next(err);
     }
