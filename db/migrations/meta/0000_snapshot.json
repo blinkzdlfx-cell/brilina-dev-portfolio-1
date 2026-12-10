@@ -2040,7 +2040,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'system'"
+          "default": "'dark'"
         },
         "section_visibility": {
           "name": "section_visibility",
