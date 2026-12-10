@@ -9,7 +9,6 @@ import {
   experienceInputSchema,
   faqInputSchema,
   homepageContentInputSchema,
-  mediaAssetInputSchema,
   mediaAssetUpdateSchema,
   normalizeSlug,
   pricingPackageInputSchema,
@@ -23,6 +22,7 @@ import {
   testimonialInputSchema,
 } from '../../shared/validation';
 import { getDb } from '../lib/db';
+import { createStorageDownloadUrl, deleteStorageObject, uploadStorageObject } from '../lib/storage';
 import { requireAdminAuth } from '../middleware/auth';
 import { getAdminDashboardStats, logAdminActivity } from '../services/portfolio-service';
 import type { AppVariables, WorkerEnv } from '../types';
@@ -712,21 +712,111 @@ adminRoutes.delete('/messages/:id', async (c) => {
 /* ---------------- MEDIA LIBRARY ---------------- */
 adminRoutes.get('/media', async (c) => {
   const db = getDb(c.env);
-  const items = await db.select().from(schema.mediaAssets).orderBy(desc(schema.mediaAssets.createdAt));
+  const rows = await db.select().from(schema.mediaAssets).orderBy(desc(schema.mediaAssets.createdAt));
+  const items = await Promise.all(
+    rows.map(async (item) => ({
+      ...item,
+      downloadUrl:
+        item.visibility === 'public'
+          ? new URL(`/api/public/media/${item.id}`, c.req.url).toString()
+          : await createStorageDownloadUrl(c.env, item.storagePath, 3600),
+    }))
+  );
   return c.json({ items });
 });
 
-adminRoutes.post('/media', async (c) => {
-  const parsed = mediaAssetInputSchema.safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message || 'Invalid media metadata.' }, 400);
-  const db = getDb(c.env);
+adminRoutes.post('/media/upload', async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: 'Expected a multipart file upload.' }, 400);
+
+  const file = form.get('file');
+  if (!(file instanceof File)) return c.json({ error: 'Select a file to upload.' }, 400);
+  if (file.size < 1 || file.size > 25 * 1024 * 1024) {
+    return c.json({ error: 'Files must be between 1 byte and 25 MB.' }, 400);
+  }
+
+  const allowedMimeTypes = new Set([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/avif',
+    'image/svg+xml',
+    'application/pdf',
+  ]);
+  if (!allowedMimeTypes.has(file.type)) {
+    return c.json({ error: 'Only JPEG, PNG, WebP, AVIF, SVG, and PDF files are accepted.' }, 400);
+  }
+
+  const visibilityValue = form.get('visibility');
+  if (visibilityValue !== 'public' && visibilityValue !== 'private') {
+    return c.json({ error: 'Choose public or private media visibility.' }, 400);
+  }
+
+  const safeFileName =
+    file.name
+      .normalize('NFKC')
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^\.+/, '')
+      .slice(0, 180) || 'portfolio-upload';
+  const id = crypto.randomUUID();
+  const storagePath = `portfolio/${visibilityValue}/${id}-${safeFileName}`;
+  const downloadUrl = new URL(`/api/public/media/${id}`, c.req.url).toString();
+  const altText = String(form.get('altText') || '').trim().slice(0, 300);
+  const caption = String(form.get('caption') || '').trim().slice(0, 500);
+  const widthValue = Number(form.get('width'));
+  const heightValue = Number(form.get('height'));
+  const width = Number.isInteger(widthValue) && widthValue > 0 ? widthValue : null;
+  const height = Number.isInteger(heightValue) && heightValue > 0 ? heightValue : null;
+
   try {
-    const [created] = await db.insert(schema.mediaAssets).values(parsed.data).returning();
-    await logAdminActivity(db, actorEmail(c), 'create', 'media', created.id, `Registered original media "${created.originalFileName}"`);
-    return c.json({ item: created }, 201);
-  } catch (err) {
-    const info = parseJsonError(err);
-    return c.json({ error: info.error }, info.status);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await uploadStorageObject(c.env, storagePath, bytes, file.type);
+
+    const db = getDb(c.env);
+    const [created] = await db
+      .insert(schema.mediaAssets)
+      .values({
+        id,
+        storagePath,
+        downloadUrl,
+        thumbnailUrl: null,
+        fileName: safeFileName,
+        originalFileName: file.name.slice(0, 255),
+        mimeType: file.type,
+        fileSize: file.size,
+        width,
+        height,
+        altText,
+        caption,
+        visibility: visibilityValue,
+      })
+      .returning();
+
+    await logAdminActivity(
+      db,
+      actorEmail(c),
+      'create',
+      'media',
+      created.id,
+      `Uploaded original media "${created.originalFileName}" to Neon Object Storage`
+    );
+
+    const item = {
+      ...created,
+      downloadUrl:
+        created.visibility === 'public'
+          ? downloadUrl
+          : await createStorageDownloadUrl(c.env, created.storagePath, 3600),
+    };
+    return c.json({ item }, 201);
+  } catch (error) {
+    await deleteStorageObject(c.env, storagePath).catch(() => undefined);
+    console.error('Neon media upload failed:', error instanceof Error ? error.message : 'Unknown error');
+    return c.json(
+      { error: error instanceof Error ? error.message : 'Unable to upload media to Neon Object Storage.' },
+      502
+    );
   }
 });
 
@@ -734,6 +824,7 @@ adminRoutes.patch('/media/:id', async (c) => {
   const id = c.req.param('id');
   const parsed = mediaAssetUpdateSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message || 'Invalid media update.' }, 400);
+
   const db = getDb(c.env);
   const [updated] = await db
     .update(schema.mediaAssets)
@@ -741,14 +832,24 @@ adminRoutes.patch('/media/:id', async (c) => {
     .where(eq(schema.mediaAssets.id, id))
     .returning();
   if (!updated) return c.json({ error: 'Media asset not found.' }, 404);
-  return c.json({ item: updated });
+
+  await logAdminActivity(db, actorEmail(c), 'update', 'media', id, `Updated media metadata for "${updated.originalFileName}"`);
+  return c.json({
+    item: {
+      ...updated,
+      downloadUrl:
+        updated.visibility === 'public'
+          ? new URL(`/api/public/media/${updated.id}`, c.req.url).toString()
+          : await createStorageDownloadUrl(c.env, updated.storagePath, 3600),
+    },
+  });
 });
 
 adminRoutes.delete('/media/:id', async (c) => {
   const id = c.req.param('id');
   const db = getDb(c.env);
 
-  // Safe reference check before deleting media metadata
+  // Safe reference check before deleting media metadata.
   const [projRefs, imgRefs, siteRefs, eduRefs, certRefs, testRefs] = await Promise.all([
     db.select({ id: schema.projects.id }).from(schema.projects).where(eq(schema.projects.coverImageId, id)).limit(1),
     db.select({ id: schema.projectImages.id }).from(schema.projectImages).where(eq(schema.projectImages.mediaAssetId, id)).limit(1),
@@ -777,8 +878,17 @@ adminRoutes.delete('/media/:id', async (c) => {
 
   const [deleted] = await db.delete(schema.mediaAssets).where(eq(schema.mediaAssets.id, id)).returning();
   if (!deleted) return c.json({ error: 'Media asset not found.' }, 404);
+
+  let storageCleanupPending = false;
+  try {
+    await deleteStorageObject(c.env, deleted.storagePath);
+  } catch (error) {
+    storageCleanupPending = true;
+    console.error('Neon media object cleanup failed:', error instanceof Error ? error.message : 'Unknown error');
+  }
+
   await logAdminActivity(db, actorEmail(c), 'delete', 'media', id, `Removed media record "${deleted.originalFileName}"`);
-  return c.json({ ok: true, deletedStoragePath: deleted.storagePath });
+  return c.json({ ok: true, storageCleanupPending });
 });
 
 /* ---------------- SITE SETTINGS, HOMEPAGE, ABOUT ---------------- */
