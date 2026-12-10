@@ -28,9 +28,11 @@ npx wrangler secret put AWS_SECRET_ACCESS_KEY
 Non-secret Worker variables:
 
 - `APP_URL` — exact deployed origin, e.g. `https://portfolio.example.com`.
-- `AWS_ENDPOINT_URL_S3` — S3 endpoint shown in the Neon Storage settings for the production branch.
+- `AWS_ENDPOINT_URL_S3` — `https://br-little-block-bgxfww32.storage.c-9.eu-central-1.aws.neon.tech` for the provisioned production main branch.
 - `AWS_REGION` — region shown by Neon Storage (the current project uses `eu-central-1`).
 - `NEON_STORAGE_BUCKET` — `brilina-portfolio-media`.
+
+The production Neon Auth base URL and JWKS URL are already populated in `.env.example` and documented in `NEON_AUTH_SETUP.md`.
 - `ENVIRONMENT` — `production`.
 
 Add the deployed `APP_URL` to Neon Auth trusted origins. Keep `http://localhost:3000` trusted only for local development.
