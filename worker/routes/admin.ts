@@ -726,8 +726,8 @@ function isValidMediaPayload(bytes: Uint8Array, mimeType: string): boolean {
       return ascii(4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(8, 12));
     case 'image/svg+xml': {
       const head = ascii(0, Math.min(bytes.length, 8192));
-      return /^\\s*(?:<\\?xml[^>]*>\\s*)?<svg[\\s>]/i.test(head) &&
-        !/<script|<foreignObject|on[a-z]+\\s*=|javascript:/i.test(head);
+      return /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(head) &&
+        !/<script|<foreignObject|on[a-z]+\s*=|javascript:/i.test(head);
     }
     case 'application/pdf':
       return ascii(0, 5) === '%PDF-';
