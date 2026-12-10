@@ -67,7 +67,7 @@ export function getFirebaseStorage(): FirebaseStorage | null {
 export async function signInFirebaseAdmin(email: string, password: string): Promise<User> {
   const auth = getFirebaseAuth();
   if (!auth) {
-    throw new Error('Firebase client configuration is not set yet.');
+    throw new Error('Administrator sign-in is temporarily unavailable. Please try again later.');
   }
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   const tokenResult = await credential.user.getIdTokenResult(true);
@@ -83,7 +83,7 @@ export async function signInFirebaseAdmin(email: string, password: string): Prom
   if (tokenResult.claims.admin !== true) {
     await signOut(auth);
     throw new Error(
-      'This account does not have administrator privileges. Run the server-side admin bootstrap procedure first.'
+      'This account is not authorized to access the administrator area.'
     );
   }
 
@@ -93,7 +93,7 @@ export async function signInFirebaseAdmin(email: string, password: string): Prom
 export async function sendFirebasePasswordReset(email: string): Promise<void> {
   const auth = getFirebaseAuth();
   if (!auth) {
-    throw new Error('Firebase client configuration is not set yet.');
+    throw new Error('Administrator sign-in is temporarily unavailable. Please try again later.');
   }
   await sendPasswordResetEmail(auth, email.trim());
 }

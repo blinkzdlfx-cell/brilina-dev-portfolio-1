@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
 import { ThemeToggle } from '../../components/shared/ThemeToggle';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { useAuth } from '../../hooks/useAuth';
-import { getMissingFirebaseClientKeys } from '../../lib/firebase';
-import { publicApi } from '../../services/api';
-import type { HealthStatus } from '../../types/portfolio';
 
 export function AdminLoginPage() {
   const { user, isAdmin, loading, firebaseConfigured, signIn, sendPasswordReset } = useAuth();
@@ -18,18 +15,14 @@ export function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [health, setHealth] = useState<HealthStatus | null>(null);
 
   useEffect(() => {
     document.title = 'Admin Sign In — Brilina Dev Portfolio';
-    publicApi.health().then(setHealth).catch(() => null);
   }, []);
 
   if (!loading && user && isAdmin) {
     return <Navigate to="/admin" replace />;
   }
-
-  const missingClientKeys = getMissingFirebaseClientKeys();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +31,7 @@ export function AdminLoginPage() {
 
     if (!firebaseConfigured) {
       setError(
-        'Firebase Authentication is not configured yet. Supply VITE_FIREBASE_* variables before signing in.'
+        'Administrator sign-in is temporarily unavailable. Please try again later.'
       );
       return;
     }
@@ -92,8 +85,8 @@ export function AdminLoginPage() {
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)]">
             {mode === 'login'
-              ? 'Restricted to verified administrator accounts with Firebase custom claims. Public registration is disabled.'
-              : 'Enter your administrator email address to receive a Firebase password reset link.'}
+              ? 'Sign in to manage your portfolio, projects, and website content.'
+              : 'Enter the email address associated with your administrator account to receive a password reset link.'}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -166,49 +159,11 @@ export function AdminLoginPage() {
           </div>
         </div>
 
-        {/* Honest Infrastructure Configuration Status */}
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-xs space-y-3">
-          <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-            <AlertTriangle className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
-            <span>Infrastructure Connection Status</span>
-          </div>
 
-          <ul className="space-y-1.5 text-[var(--text-secondary)]">
-            <li className="flex items-center justify-between">
-              <span>Neon PostgreSQL</span>
-              <span className={health?.neonConnected ? 'text-[var(--success)]' : 'text-[var(--warning)]'}>
-                {health?.neonConnected ? 'Configured' : 'Pending DATABASE_URL'}
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span>Firebase Web SDK</span>
-              <span className={firebaseConfigured ? 'text-[var(--success)]' : 'text-[var(--warning)]'}>
-                {firebaseConfigured ? 'Configured' : 'Pending VITE_FIREBASE_*'}
-              </span>
-            </li>
-            <li className="flex items-center justify-between">
-              <span>Firebase Server Verification</span>
-              <span
-                className={
-                  health?.firebaseServerConfigured ? 'text-[var(--success)]' : 'text-[var(--warning)]'
-                }
-              >
-                {health?.firebaseServerConfigured ? 'Configured' : 'Pending FIREBASE_PROJECT_ID'}
-              </span>
-            </li>
-          </ul>
-
-          {missingClientKeys.length > 0 && (
-            <p className="border-t border-[var(--border-subtle)] pt-2.5 text-[var(--text-muted)] leading-relaxed">
-              Missing client keys: <code className="font-mono">{missingClientKeys.join(', ')}</code>.
-              See <code className="font-mono">FIREBASE_SETUP.md</code> for setup instructions.
-            </p>
-          )}
-        </div>
       </div>
 
       <p className="text-center text-xs text-[var(--text-muted)]">
-        Protected by Firebase ID token &amp; server-side admin claim verification.
+        Private access for Brilina Dev administrators.
       </p>
     </div>
   );
