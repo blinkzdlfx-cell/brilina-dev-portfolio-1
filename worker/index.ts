@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { adminRoutes } from './routes/admin';
 import { publicRoutes } from './routes/public';
+import { publicMediaRoutes } from './routes/media';
 import type { AppVariables, WorkerEnv } from './types';
 
 const app = new Hono<{
@@ -83,6 +84,7 @@ app.all('/api/auth/*', async (c) => {
   });
 });
 
+app.route('/api/public/media', publicMediaRoutes);
 app.route('/api/public', publicRoutes);
 app.route('/api/admin', adminRoutes);
 
