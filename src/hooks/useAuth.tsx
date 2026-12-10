@@ -30,11 +30,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const getFreshToken = useCallback(async (): Promise<string> => {
-    const result = await authClient.token();
+    const result = await authClient.getSession();
     if (result.error) {
       throw new Error(result.error.message || 'Unable to refresh the administrator session.');
     }
-    const token = result.data?.token;
+    const token = result.data?.session?.token;
     if (!token) throw new Error('Not authenticated.');
     return token;
   }, []);
