@@ -12,7 +12,6 @@ const STATUS_LABELS: Record<ProjectItem['projectStatus'], string> = {
 };
 
 export function ProjectCard({ project }: { project: ProjectItem }) {
-  const fullStackLine = project.technologies.map((t) => t.name).join(' · ');
   const visibleTechs = project.technologies.slice(0, 3).map((t) => t.name);
   const remainingCount = Math.max(0, project.technologies.length - visibleTechs.length);
   const compactStackLine =
@@ -32,7 +31,6 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
           alt={project.coverImage?.altText || project.title}
           titleFallback={project.title}
           subtitleFallback={project.category}
-          captionFallback={visibleTechs.join(' · ') || 'Production build'}
           width={project.coverImage?.width}
           height={project.coverImage?.height}
           aspectClassName="aspect-[16/10]"
@@ -69,7 +67,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
         </div>
 
         <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between gap-4">
-          <p className="text-xs font-mono text-[var(--text-muted)]" title={fullStackLine}>
+          <p className="text-xs font-mono text-[var(--text-muted)]">
             {compactStackLine}
           </p>
           <Link
