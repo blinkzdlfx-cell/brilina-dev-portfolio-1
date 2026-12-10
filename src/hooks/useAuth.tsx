@@ -91,22 +91,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshSession]);
 
   const signIn = async (email: string, password: string) => {
-    await authClient.signIn.email({ email, password, rememberMe: true });
+    const result = await authClient.signIn.email({ email, password, rememberMe: true });
+    if (result.error) throw new Error(result.error.message || 'Unable to sign in.');
+
+    const token = await getFreshToken();
+    const adminCheck = await fetch('/api/admin/session', {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'same-origin',
+    });
+    if (!adminCheck.ok) {
+      await authClient.signOut();
+      throw new Error('This account is not the configured, verified portfolio administrator.');
+    }
+
     await refreshSession();
   };
 
   const signOut = async () => {
-    await authClient.signOut();
+    const result = await authClient.signOut();
+    if (result.error) throw new Error(result.error.message || 'Unable to sign out.');
     setUser(null);
     setIsAdmin(false);
     setEmailVerified(false);
   };
 
   const sendPasswordReset = async (email: string) => {
-    await authClient.requestPasswordReset({
+    const result = await authClient.requestPasswordReset({
       email,
       redirectTo: new URL('/admin/login', window.location.origin).toString(),
     });
+    if (result.error) throw new Error(result.error.message || 'Unable to request a password reset.');
   };
 
   return (
