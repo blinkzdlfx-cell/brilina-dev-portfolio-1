@@ -57,7 +57,12 @@ async function startServer() {
 
       const response = await workerApp.fetch(webRequest, workerEnv);
       res.status(response.status);
-      response.headers.forEach((value, key) => res.setHeader(key, value));
+      const responseHeaders = response.headers as Headers & { getSetCookie?: () => string[] };
+      response.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== 'set-cookie') res.setHeader(key, value);
+      });
+      const cookies = responseHeaders.getSetCookie?.() || [];
+      if (cookies.length > 0) res.setHeader('Set-Cookie', cookies);
       const arrayBuffer = await response.arrayBuffer();
       res.send(Buffer.from(arrayBuffer));
     } catch (err) {
