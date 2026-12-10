@@ -1,6 +1,7 @@
 import type { AdminIdentity } from '../types';
 
 interface CachedJwks {
+  url: string;
   keys: Record<string, JsonWebKey>;
   expiresAt: number;
 }
@@ -76,7 +77,7 @@ export function validateNeonAuthClaims(
 
 async function fetchNeonJwks(jwksUrl: string): Promise<Record<string, JsonWebKey>> {
   const now = Date.now();
-  if (cachedJwks && cachedJwks.expiresAt > now) return cachedJwks.keys;
+  if (cachedJwks && cachedJwks.url === jwksUrl && cachedJwks.expiresAt > now) return cachedJwks.keys;
 
   const response = await fetch(jwksUrl, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Unable to retrieve Neon Auth signing keys.');
@@ -91,7 +92,7 @@ async function fetchNeonJwks(jwksUrl: string): Promise<Record<string, JsonWebKey
     if (key.kid) keys[key.kid] = key;
   }
 
-  cachedJwks = { keys, expiresAt: now + maxAgeSeconds * 1000 };
+  cachedJwks = { url: jwksUrl, keys, expiresAt: now + maxAgeSeconds * 1000 };
   return keys;
 }
 
@@ -111,7 +112,11 @@ export async function verifyNeonAuthToken(
   }
 
   const jwks = await fetchNeonJwks(jwksUrl);
-  const jwk = jwks[header.kid];
+  let jwk = jwks[header.kid];
+  if (!jwk) {
+    cachedJwks = null;
+    jwk = (await fetchNeonJwks(jwksUrl))[header.kid];
+  }
   if (!jwk) throw new Error('Neon Auth token signing key was not recognized.');
 
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['verify']);
