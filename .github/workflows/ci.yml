@@ -32,20 +32,23 @@ jobs:
           node-version: 22
           cache: ''
 
-      - name: Install dependencies
-        run: npm install --strict-peer-deps --no-audit --no-fund
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
 
       - name: Verify resolved build toolchain
         run: npm ls vite esbuild
 
       - name: TypeScript validation
-        run: npm run lint
+        run: bun run lint
 
       - name: Test suite
-        run: npm test
+        run: bun test
 
       - name: Production build
-        run: npm run build
+        run: bun run build
 
       - name: Cloudflare Worker deployment dry run
-        run: npx --yes wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
+        run: bunx --bun wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
