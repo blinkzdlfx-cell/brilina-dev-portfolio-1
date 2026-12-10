@@ -48,7 +48,7 @@ export function AdminTestimonialsPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Testimonials — Brilina CMS';
+    document.title = 'Testimonials — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
@@ -270,7 +270,7 @@ export function AdminPricingPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Pricing — Brilina CMS';
+    document.title = 'Pricing — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
@@ -537,7 +537,7 @@ export function AdminFaqsPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'FAQs — Brilina CMS';
+    document.title = 'FAQs — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
