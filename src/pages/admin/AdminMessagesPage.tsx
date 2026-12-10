@@ -34,7 +34,7 @@ export function AdminMessagesPage() {
   }, [getFreshToken, filter]);
 
   useEffect(() => {
-    document.title = 'Contact Inbox — Brilina CMS';
+    document.title = 'Contact Inbox — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
