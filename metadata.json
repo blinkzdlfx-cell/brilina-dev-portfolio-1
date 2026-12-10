@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Brilina Dev Portfolio",
+  "description": "Production developer portfolio and content management system for Brilina Dev.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
