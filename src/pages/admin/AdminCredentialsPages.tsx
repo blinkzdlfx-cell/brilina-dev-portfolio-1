@@ -52,7 +52,7 @@ export function AdminExperiencePage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Experience — Brilina CMS';
+    document.title = 'Experience — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
@@ -304,7 +304,7 @@ export function AdminEducationPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Education — Brilina CMS';
+    document.title = 'Education — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
@@ -537,7 +537,7 @@ export function AdminCertificationsPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Certifications — Brilina CMS';
+    document.title = 'Certifications — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
