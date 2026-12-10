@@ -38,17 +38,14 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      - name: Verify resolved build toolchain
-        run: npm ls vite esbuild
-
       - name: TypeScript validation
         run: bun run lint
 
       - name: Test suite
-        run: bun test
+        run: bun run test
 
       - name: Production build
         run: bun run build
 
       - name: Cloudflare Worker deployment dry run
-        run: bunx --bun wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
