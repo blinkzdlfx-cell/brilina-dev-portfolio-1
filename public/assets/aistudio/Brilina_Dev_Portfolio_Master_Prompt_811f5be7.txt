@@ -1,0 +1,1102 @@
+# BRILINA DEV PORTFOLIO — MASTER IMPLEMENTATION SPECIFICATION
+
+## 1. ROLE AND OBJECTIVE
+
+Act as a senior full-stack software engineer, UI/UX designer, database architect, security engineer, and deployment engineer.
+
+Build a complete, production-minded developer portfolio and content management system called **Brilina Dev Portfolio**.
+
+This is not a static portfolio template, a landing-page mockup, or a frontend-only demonstration.
+
+The application must contain:
+
+1. A sophisticated public developer portfolio.
+2. A fully functional, authenticated admin dashboard.
+3. A real Neon PostgreSQL database integration.
+4. Firebase Authentication for administrator identity.
+5. Firebase Storage for portfolio media.
+6. A Cloudflare Workers deployment architecture.
+7. A responsive interface with complete dark and light themes.
+8. A reliable publishing workflow connecting the CMS to the public website.
+
+The destination GitHub repository is:
+
+`blinkzdlfx-cell/brilina-dev-portfolio`
+
+The existing `Brilina-Dev-website` repository is a reference for the original product direction and requirements, not a codebase to copy blindly. The new repository should have a consistent, clean implementation.
+
+Do not assume that old implementation decisions, dependencies, or documentation are correct. Inspect the current repository before making changes.
+
+## 2. NON-NEGOTIABLE TECHNOLOGY STACK
+
+Use the following stack:
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide React icons
+- Motion for React for animations and transitions
+- React Router for routing
+- React Hook Form and Zod for form handling and validation where appropriate.
+
+Do not build the application using vanilla JavaScript as its primary architecture.
+
+Do not introduce Next.js or another framework without a compelling, documented technical reason. The required frontend architecture is React + TypeScript + Vite.
+
+### Backend
+- Cloudflare Workers
+- Hono for API routing and middleware
+- Neon PostgreSQL
+- `@neondatabase/serverless` or another currently supported Neon-compatible driver for Cloudflare Workers.
+- Drizzle ORM for typed database access and migrations, if compatible with the selected runtime and deployment configuration.
+
+The backend must run in the Cloudflare Worker environment. Do not depend on Node.js-only APIs unless they are supported by the actual deployment runtime.
+
+### Authentication
+- Firebase Authentication.
+- Email/password authentication.
+- Email verification.
+- Password reset.
+- No public administrator registration.
+- Administrator access must be restricted to explicitly authorized accounts.
+
+### File storage
+- Firebase Storage.
+- Original image uploads must be retained.
+- No automatic destructive image compression.
+- No forced low-resolution image replacement.
+- Store file metadata and references in Neon, not image binaries.
+
+Use current official documentation when implementing all integrations. Verify package names, APIs, security rules, Cloudflare compatibility, and deployment instructions rather than relying on outdated examples.
+
+## 3. INFRASTRUCTURE ALREADY CREATED
+
+A new Neon project has already been created for this application.
+
+Project name: Brilina Dev Portfolio
+
+Neon project ID: `hidden-star-30650233`
+
+Database name: `portfolio`
+
+Default branch: `main`
+
+Region: `aws-eu-central-1`
+
+PostgreSQL version: 18
+
+The database is new and has not yet been populated with the application's schema.
+
+Use this existing project. Do not create another Neon project unless the existing project is inaccessible and you explain the issue first.
+
+Do not modify unrelated Neon projects.
+
+Do not invent a database connection string. Do not expose credentials in source code, browser bundles, Git commits, logs, or documentation.
+
+Use environment variables and Cloudflare secrets for sensitive credentials.
+
+Firebase has not yet been configured. Prepare the application for Firebase and clearly identify the Firebase project configuration and credentials the owner must supply.
+
+Do not pretend Firebase, Neon, or Cloudflare is connected when credentials have not been provided.
+
+## 4. PRODUCT DESIGN DIRECTION
+
+Use the Google AI Studio website as a design-quality reference.
+
+Study its visual sophistication, typography, layout, transitions, spacing, interaction quality, and presentation style.
+
+Do not reproduce its exact interface or branding.
+
+Create an original Brilina visual identity.
+
+The website should feel like a premium developer portfolio and a modern software product.
+
+### Design characteristics
+
+- Sophisticated visual hierarchy.
+- Excellent typography.
+- Spacious but intentional layouts.
+- Refined dark and light surfaces.
+- Carefully layered gradients.
+- Subtle glass effects where appropriate.
+- High-quality project presentation.
+- Smooth transitions and micro-interactions.
+- Animated page entrances and section reveals.
+- Thoughtful hover and focus states.
+- Sophisticated responsive navigation.
+- Carefully designed loading, empty, error, and success states.
+
+Avoid generic template aesthetics.
+
+Avoid excessive gradients, unnecessary glowing effects, random animations, and decorative elements that reduce readability.
+
+### Theme requirements
+
+Implement two complete themes:
+
+1. Dark theme.
+2. Light theme.
+
+Both themes must receive equal design attention.
+
+Include:
+- Theme toggle.
+- Persistent theme preference.
+- System preference detection where appropriate.
+- Correct theme colors across every public and admin page.
+- Consistent contrast and accessibility.
+
+Use CSS variables/design tokens so that both themes remain consistent.
+
+### Animation requirements
+
+Use Motion for React.
+
+Implement:
+- Hero entrance animation.
+- Smooth page transitions.
+- Scroll-triggered section reveals.
+- Project card interactions.
+- Navigation transitions.
+- Button and interactive control feedback.
+- Modal and drawer transitions.
+- Dashboard transitions.
+- Image presentation effects.
+- Subtle background motion where it improves the experience.
+
+Animations must be performant and responsive.
+
+Respect `prefers-reduced-motion`.
+
+Do not animate everything simultaneously.
+
+## 5. PUBLIC PORTFOLIO INFORMATION ARCHITECTURE
+
+Build all the following public sections.
+
+Every section must be backed by the CMS/database where applicable.
+
+### A. Home
+
+Include:
+- Main hero section.
+- Professional introduction.
+- Clear positioning statement.
+- Primary and secondary calls to action.
+- Featured projects.
+- Selected skills or technology highlights.
+- Short introduction/about preview.
+- Contact call to action.
+- Professional social links.
+
+The hero must be visually distinctive and memorable.
+
+All editable text, links, and featured content should be manageable from the CMS.
+
+### B. About
+
+Include:
+- Biography.
+- Professional background.
+- Development journey.
+- Personal introduction.
+- Professional philosophy.
+- Working approach.
+- Goals and interests relevant to software development.
+
+Allow the administrator to edit the content without changing source code.
+
+### C. Skills
+
+Support categorized skills such as:
+- Frontend development.
+- Backend development.
+- Programming languages.
+- Frameworks and libraries.
+- Databases.
+- Development tools.
+- Other technical competencies.
+
+Each skill should support:
+- Name.
+- Category.
+- Description.
+- Optional icon.
+- Optional proficiency label.
+- Display order.
+- Visibility status.
+
+Do not invent proficiency percentages or claim expertise without supplied information.
+
+### D. Services
+
+Support professional services such as:
+- Website development.
+- Frontend development.
+- Full-stack development.
+- Website maintenance.
+- Web application development.
+- Other services the administrator adds.
+
+Each service should support:
+- Title.
+- Description.
+- Optional icon.
+- Deliverables.
+- Optional starting price.
+- Visibility.
+- Display order.
+
+### E. Projects
+
+This is a major portfolio section.
+
+Create a professional project showcase.
+
+Each project must support:
+- Project title.
+- Slug.
+- Short description.
+- Full description.
+- Project category.
+- Project status.
+- Cover image.
+- Multiple screenshots.
+- Image captions and alt text.
+- Technology stack.
+- Live website URL.
+- Source code URL.
+- Optional video/demo URL.
+- Project date.
+- Featured status.
+- Display order.
+- Draft/published status.
+- SEO metadata.
+
+Support project filtering by category and technology.
+
+Create polished project cards and detailed project pages.
+
+Projects must load from Neon. Do not hardcode project cards as the production data source.
+
+### F. Case Studies
+
+Allow selected projects to have detailed case studies.
+
+Each case study should support:
+- Overview.
+- Problem statement.
+- Objectives.
+- Challenges.
+- Research or planning.
+- Approach.
+- Implementation.
+- Technologies used.
+- Key features.
+- Screenshots.
+- Results.
+- Lessons learned.
+- Project links.
+
+Support rich structured content or a safe content-block model.
+
+Do not require every project to have a case study.
+
+### G. Experience
+
+Support:
+- Position or role.
+- Organization.
+- Description.
+- Start date.
+- End date.
+- Current role status.
+- Location or work arrangement.
+- Display order.
+- Visibility.
+
+Do not fabricate employment history.
+
+### H. Education and Certifications
+
+Support:
+- Institution.
+- Qualification or certificate.
+- Course or field.
+- Description.
+- Start and completion dates.
+- Credential URL.
+- Optional certificate image.
+- Visibility.
+- Display order.
+
+Allow the owner to add, edit, and remove entries.
+
+### I. Testimonials
+
+Support:
+- Person's name.
+- Role.
+- Organization.
+- Testimonial text.
+- Optional avatar.
+- Optional website.
+- Display order.
+- Publication status.
+
+Never generate fake testimonials or present sample content as real endorsements.
+
+Hide the section on the public website when there are no published testimonials.
+
+### J. Pricing
+
+Support optional service packages.
+
+Each package should support:
+- Package name.
+- Description.
+- Price.
+- Currency.
+- Billing or pricing type.
+- Features.
+- Call-to-action label.
+- Call-to-action URL.
+- Featured status.
+- Visibility.
+- Display order.
+
+Pricing must be optional and configurable.
+
+If no packages are published, hide the public pricing section.
+
+### K. FAQ
+
+Support:
+- Question.
+- Answer.
+- Category.
+- Display order.
+- Publication status.
+
+Use an accessible accordion interface.
+
+### L. Contact
+
+Include:
+- Contact form.
+- Name.
+- Email.
+- Subject.
+- Message.
+- Form validation.
+- Success and failure feedback.
+- Professional social links.
+- Optional contact details.
+
+Contact submissions must be stored in Neon.
+
+Provide an admin inbox for reviewing submissions.
+
+Implement reasonable server-side validation, spam protection, and rate limiting.
+
+Do not expose private administrator email addresses or other confidential settings.
+
+## 6. ADMIN DASHBOARD / CMS
+
+Build a complete admin dashboard.
+
+Suggested route: `/admin`
+
+All admin routes must be protected.
+
+### Admin authentication
+
+Use Firebase Authentication.
+
+Implement:
+- Email/password login.
+- Email verification.
+- Password reset.
+- Sign-out.
+- Session handling.
+- Protected admin routes.
+- Unauthorized access handling.
+- Secure API authentication.
+
+There must be no public signup form.
+
+The application must support a single administrator initially, while keeping the authorization design extensible.
+
+Use Firebase custom claims or another secure, documented administrator authorization mechanism.
+
+A trusted server-side bootstrap procedure must grant the administrator role to an explicitly approved account.
+
+Never allow a user to grant themselves administrator privileges from the browser.
+
+### Dashboard overview
+
+Include:
+- Published projects count.
+- Draft projects count.
+- Published case studies count.
+- Skills count.
+- Services count.
+- Unread contact messages.
+- Recent activity where supported.
+- Quick actions.
+
+All displayed statistics must come from real database queries.
+
+Do not display fabricated analytics or fake visitor counts.
+
+### CMS modules
+
+Implement functional management screens for:
+
+1. Projects.
+2. Case studies.
+3. Skills.
+4. Services.
+5. Experience.
+6. Education.
+7. Certifications.
+8. Testimonials.
+9. Pricing packages.
+10. FAQs.
+11. Contact messages.
+12. Media library.
+13. Homepage content.
+14. About page content.
+15. Social links.
+16. SEO settings.
+17. General website settings.
+
+Every module must support the relevant create, read, update, delete, reorder, visibility, and publication actions.
+
+Use confirmation dialogs for destructive actions.
+
+Show clear feedback after successful and failed operations.
+
+### Publishing workflow
+
+Implement:
+- Draft.
+- Published.
+- Unpublished.
+- Optional scheduled publication only if it can be implemented reliably without introducing unnecessary infrastructure.
+
+The public website must show only published content.
+
+When an administrator publishes or updates content, the public website must reflect the changes through database-backed queries.
+
+Do not require a new deployment every time a project description changes.
+
+### Media library
+
+Build a media library that:
+- Uploads files to Firebase Storage.
+- Displays existing uploaded media.
+- Supports image previews.
+- Supports file metadata.
+- Supports captions and alt text.
+- Supports copyable file references where useful.
+- Supports removal with safe reference checks.
+- Supports project image ordering.
+- Supports profile and cover images.
+
+Preserve original uploaded files.
+
+Do not overwrite the original with a compressed version.
+
+If thumbnails or previews are introduced, they must be optional derivatives. The original must remain available.
+
+Use appropriate upload size/type validation and clear upload progress feedback.
+
+### Website settings
+
+Manage:
+- Site title.
+- Site description.
+- Logo or brand mark.
+- Profile image.
+- Navigation labels.
+- Footer content.
+- Social media links.
+- Contact details.
+- Theme defaults.
+- SEO defaults.
+- Optional public sections and visibility.
+
+## 7. DATABASE ARCHITECTURE
+
+Use Neon PostgreSQL.
+
+Design a normalized, maintainable schema.
+
+At minimum, consider these tables:
+
+- `site_settings`
+- `homepage_content`
+- `about_content`
+- `projects`
+- `project_images`
+- `project_technologies`
+- `case_studies`
+- `skills`
+- `skill_categories`
+- `services`
+- `service_features`
+- `experience`
+- `education`
+- `certifications`
+- `testimonials`
+- `pricing_packages`
+- `pricing_features`
+- `faqs`
+- `contact_messages`
+- `media_assets`
+- `social_links`
+- `seo_metadata`
+- `admin_activity_logs` where useful.
+
+You may refine the schema where justified.
+
+Requirements:
+- Primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Unique slugs where applicable.
+- Timestamps.
+- Publication status.
+- Display ordering.
+- Safe deletion behavior.
+- Referential integrity.
+- Appropriate constraints.
+
+Use migrations.
+
+Do not rely on manually creating tables in a dashboard without migration files.
+
+Seed only clearly identified initial configuration or non-misleading starter records.
+
+Never seed fake testimonials, fake experience, fabricated projects, or invented achievements.
+
+Create an architecture where new portfolio content can be added from the CMS without changing application code.
+
+## 8. BACKEND API DESIGN
+
+Use Hono on Cloudflare Workers.
+
+Organize the API into clear route groups.
+
+Examples:
+
+- `/api/public/site`
+- `/api/public/projects`
+- `/api/public/skills`
+- `/api/public/services`
+- `/api/public/experience`
+- `/api/public/education`
+- `/api/public/testimonials`
+- `/api/public/faqs`
+- `/api/public/contact`
+
+Admin endpoints:
+
+- `/api/admin/dashboard`
+- `/api/admin/projects`
+- `/api/admin/case-studies`
+- `/api/admin/skills`
+- `/api/admin/services`
+- `/api/admin/experience`
+- `/api/admin/education`
+- `/api/admin/certifications`
+- `/api/admin/testimonials`
+- `/api/admin/pricing`
+- `/api/admin/faqs`
+- `/api/admin/messages`
+- `/api/admin/media`
+- `/api/admin/settings`
+- `/api/admin/seo`
+
+Use REST conventions consistently.
+
+Implement:
+- Request validation.
+- Response validation where appropriate.
+- Consistent error responses.
+- Authentication middleware.
+- Authorization middleware.
+- Pagination for collections.
+- Filtering and sorting.
+- Safe database queries.
+- Rate limiting for public form submissions.
+- Logging that does not leak secrets or sensitive information.
+
+Public API routes must never expose drafts or private administrator data.
+
+Admin API routes must verify the Firebase ID token on the server and confirm administrator privileges before performing protected operations.
+
+Do not trust a client-supplied `isAdmin` boolean.
+
+Do not expose Neon credentials in the browser.
+
+## 9. FIREBASE SECURITY AND STORAGE
+
+Use Firebase Authentication for administrator identity.
+
+Use Firebase Storage for uploaded media.
+
+Implement Firebase Storage Security Rules.
+
+The intended access policy is:
+
+- Public users may read media intended for public portfolio display.
+- Only an authenticated administrator may upload, update, or delete portfolio media.
+- Private or unpublished media must not accidentally become publicly accessible.
+
+Use a secure admin claim or equivalent trusted authorization mechanism in the storage rules.
+
+Do not use broad unrestricted write permissions.
+
+Validate allowed MIME types and reasonable file-size limits.
+
+Do not assume a Firebase web configuration object is a secret. However, service account credentials and private keys must never be included in frontend code.
+
+Document the Firebase setup steps:
+1. Create or select a Firebase project.
+2. Enable Email/Password Authentication.
+3. Configure authorized domains.
+4. Create Firebase Storage.
+5. Configure Storage Security Rules.
+6. Add the web app configuration.
+7. Configure the trusted administrator account.
+8. Apply the administrator claim using a secure server-side bootstrap procedure.
+
+Do not require public account registration.
+
+## 10. IMAGE QUALITY AND ORIGINAL FILE PRESERVATION
+
+Original media quality is important.
+
+Implement the following rules:
+
+- Upload original files to Firebase Storage.
+- Do not automatically compress originals.
+- Do not overwrite original images with resized images.
+- Do not silently convert images to lower-quality formats.
+- Store the original storage path and metadata in Neon.
+- Use responsive CSS sizing for display.
+- Use `object-fit` and appropriate image layouts without altering the stored source.
+- Optional thumbnails must be separate derivative files.
+- Preserve the original file even if a thumbnail is generated.
+- Allow the administrator to choose which image is the project cover.
+
+Use lazy loading for appropriate public images.
+
+Use explicit image dimensions or aspect ratios to reduce layout shifts.
+
+## 11. CLOUDFLARE DEPLOYMENT
+
+Deploy the React application and API through Cloudflare Workers.
+
+Use a compatible Vite/React build and Cloudflare Worker configuration.
+
+Prefer a single Cloudflare Worker serving:
+- The built React static assets.
+- The Hono API routes.
+
+Use the currently supported Cloudflare static-assets configuration and SPA fallback behavior.
+
+Do not assume old Pages-only configuration is compatible with the selected architecture.
+
+Provide:
+- `wrangler.jsonc` or the currently recommended equivalent.
+- Worker entry point.
+- Asset binding configuration.
+- Build scripts.
+- Local development scripts.
+- Production deployment scripts.
+- Environment variable documentation.
+
+Use Cloudflare secrets for sensitive server-side values.
+
+Never commit secrets.
+
+The app should support a custom domain when configured.
+
+Document deployment clearly.
+
+## 12. ENVIRONMENT VARIABLES AND SECRETS
+
+Create a complete `.env.example` containing placeholders only.
+
+Separate:
+- Public Firebase web configuration.
+- Server-side Firebase Admin credentials.
+- Neon database connection.
+- Cloudflare runtime configuration.
+
+Use environment variables appropriate to the actual Cloudflare runtime.
+
+Potential configuration values include:
+
+`DATABASE_URL`
+
+`FIREBASE_PROJECT_ID`
+
+`FIREBASE_CLIENT_EMAIL`
+
+`FIREBASE_PRIVATE_KEY`
+
+`VITE_FIREBASE_API_KEY`
+
+`VITE_FIREBASE_AUTH_DOMAIN`
+
+`VITE_FIREBASE_PROJECT_ID`
+
+`VITE_FIREBASE_STORAGE_BUCKET`
+
+`VITE_FIREBASE_APP_ID`
+
+`ADMIN_EMAIL`
+
+Use the correct current Firebase SDK and Admin SDK configuration.
+
+Do not assume every variable is required in every environment.
+
+Do not commit `.env`, `.env.local`, service account JSON files, private keys, or credentials.
+
+Do not print secrets in logs or error messages.
+
+Document which values are public and which must be configured as Cloudflare secrets.
+
+## 13. SECURITY REQUIREMENTS
+
+Treat security as a core feature.
+
+Implement:
+- Server-side Firebase token verification.
+- Admin authorization checks.
+- No public signup.
+- No database credentials in frontend bundles.
+- No service account credentials in frontend bundles.
+- Input validation.
+- SQL injection protection.
+- Safe HTML/content rendering.
+- Contact form spam protection.
+- Rate limiting.
+- Secure error handling.
+- Restricted storage writes.
+- Appropriate security headers.
+- Safe CORS configuration.
+- Protection against unauthorized content modification.
+
+Do not use local storage as the authority for administrator permissions.
+
+Do not trust client-side route guards as the only protection.
+
+Public portfolio content may be readable publicly, but administrative operations must remain protected.
+
+## 14. PERFORMANCE AND ACCESSIBILITY
+
+Requirements:
+- Responsive design for mobile, tablet, laptop, and desktop.
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Accessible forms.
+- Accessible dialogs and accordions.
+- Sufficient color contrast in both themes.
+- Reduced-motion support.
+- Lazy-loaded images.
+- Efficient database queries.
+- Pagination where appropriate.
+- Avoid unnecessary dependencies.
+- Avoid unnecessary client-side JavaScript.
+- Avoid layout shifts.
+- Handle loading, empty, and error states.
+
+Animations must not make the site unusable on lower-powered devices.
+
+## 15. CONTENT AND PROFESSIONAL ACCURACY
+
+The portfolio must represent real work.
+
+Do not invent:
+- Projects.
+- Client names.
+- Employment history.
+- Education.
+- Certificates.
+- Testimonials.
+- Revenue figures.
+- User statistics.
+- Professional achievements.
+
+Use the following known projects as initial reference material, subject to confirmation and owner editing:
+
+1. Beulah Foods — e-commerce website. Technologies previously associated with the project include HTML, CSS, JavaScript, Supabase, Paystack, and Cloudflare.
+2. Your Portion — mobile application. Technologies previously associated with the project include Flutter and Dart.
+3. NELPRITAD CLIENTS — workflow/application work involving Google Sheets, Google Apps Script, and Netlify.
+
+Do not invent project URLs, screenshots, detailed results, client testimonials, or exact contribution claims.
+
+Where information is missing, leave the field editable or unpublished.
+
+Distinguish between technologies used in completed projects and technologies the owner is currently learning.
+
+The owner should be able to complete the portfolio through the CMS.
+
+## 16. REPOSITORY STRUCTURE
+
+Create a clean, maintainable project structure.
+
+A possible structure:
+
+`src/`
+- `app/`
+- `components/`
+- `components/ui/`
+- `features/`
+- `pages/`
+- `routes/`
+- `hooks/`
+- `lib/`
+- `services/`
+- `styles/`
+- `types/`
+
+`worker/`
+- `index.ts`
+- `routes/`
+- `middleware/`
+- `services/`
+- `lib/`
+
+`db/`
+- `schema/`
+- `migrations/`
+- `seed/`
+
+`firebase/`
+- `storage.rules`
+- `firestore.rules` only if Firestore is actually used.
+
+`public/`
+
+`docs/`
+
+The exact structure may be improved if there is a clear reason.
+
+Do not create unnecessary layers or duplicate implementations.
+
+Use reusable components and clear separation of concerns.
+
+## 17. DEVELOPMENT AND IMPLEMENTATION PROCESS
+
+Work in meaningful phases.
+
+Do not attempt to generate the entire application as one unverified collection of files.
+
+### Phase 1 — Repository inspection and architecture
+- Inspect the repository.
+- Identify existing files and configuration.
+- Confirm the repository is empty or document what already exists.
+- Produce a concise architecture plan.
+- Identify missing credentials and external setup requirements.
+- Define the database schema and route structure.
+
+### Phase 2 — Application foundation
+- Initialize React, TypeScript, Vite, Tailwind, and shadcn/ui.
+- Configure routing.
+- Establish design tokens.
+- Implement both themes.
+- Configure Motion.
+- Set up the Cloudflare Worker and Hono structure.
+- Establish environment handling.
+
+### Phase 3 — Database and backend
+- Connect to the existing Neon project.
+- Create migration files.
+- Apply and verify migrations.
+- Implement public API endpoints.
+- Implement admin API endpoints.
+- Add validation and security middleware.
+- Verify database operations.
+
+### Phase 4 — Firebase
+- Integrate Firebase Authentication.
+- Implement secure administrator authorization.
+- Implement password reset and email verification.
+- Configure Firebase Storage.
+- Implement upload and media management.
+- Provide the required Firebase rules and setup documentation.
+
+If Firebase credentials are not available, build the integration correctly but clearly mark the real integration as pending. Do not fake successful authentication or uploads.
+
+### Phase 5 — Public portfolio
+Build all public sections specified in this document.
+
+Connect them to the real public API.
+
+Build polished responsive layouts and animations.
+
+### Phase 6 — Admin dashboard
+Build the complete CMS.
+
+Connect every module to the real protected API.
+
+Implement create, edit, delete, reorder, draft, publish, and unpublish workflows as appropriate.
+
+### Phase 7 — Integration and verification
+Test the public website and admin dashboard together.
+
+Verify:
+- Admin sign-in.
+- Invalid login handling.
+- Password reset.
+- Unauthorized API rejection.
+- Admin-only API access.
+- Project creation.
+- Project editing.
+- Project deletion.
+- Media upload.
+- Original media preservation.
+- Project publication.
+- Public project visibility.
+- Draft privacy.
+- Case study management.
+- Skills and services management.
+- Contact form submission.
+- Contact inbox.
+- Both themes.
+- Mobile navigation.
+- Responsive layouts.
+- Cloudflare Worker routing.
+- Database migrations.
+
+### Phase 8 — Deployment readiness
+- Prepare Cloudflare deployment.
+- Verify production build.
+- Document required secrets.
+- Document Firebase configuration.
+- Document Neon configuration.
+- Document deployment commands.
+- Identify anything that still requires owner action.
+
+## 18. TESTING AND ACCEPTANCE CRITERIA
+
+The application is not complete merely because the UI looks finished.
+
+The following conditions must be satisfied.
+
+### Public website
+- All required sections exist.
+- Content loads from Neon.
+- Draft content is not publicly exposed.
+- Project details load correctly.
+- Images load at their intended quality.
+- Navigation works.
+- Contact form works.
+- Both themes work.
+- Responsive layouts work.
+
+### Admin dashboard
+- Login is real, not simulated.
+- Protected routes work.
+- Protected API endpoints reject unauthorized users.
+- CMS forms save real data.
+- Edits persist after refresh.
+- Published content appears publicly.
+- Draft content remains private.
+- Media uploads reach Firebase Storage.
+- Media references persist in Neon.
+- Destructive actions require confirmation.
+
+### Backend
+- Neon migrations work.
+- Database queries are safe.
+- Authentication middleware works.
+- Validation works.
+- Error responses are consistent.
+- No secrets are exposed.
+
+### Deployment
+- Production build succeeds.
+- Worker configuration is valid.
+- Frontend assets are served correctly.
+- API endpoints work through Cloudflare.
+- SPA routes work after refresh.
+- Environment variables are documented.
+- Real deployment must be tested before claiming production readiness.
+
+Do not claim an integration is verified if credentials or access are missing.
+
+## 19. DOCUMENTATION
+
+Create concise but useful documentation:
+
+1. `README.md` — overview, stack, setup and development commands.
+2. `ARCHITECTURE.md` — application architecture and service responsibilities.
+3. `DATABASE.md` — schema overview and migration workflow.
+4. `FIREBASE_SETUP.md` — authentication, Storage, rules and admin bootstrap.
+5. `CLOUDFLARE_DEPLOYMENT.md` — Worker setup, secrets, build and deployment.
+6. `.env.example` — placeholders only.
+
+Avoid unnecessary documentation duplication.
+
+Keep the documentation consistent with the actual implementation.
+
+## 20. IMPORTANT RULES
+
+1. Do not build a frontend-only mockup.
+2. Do not replace real integrations with fake data.
+3. Do not hardcode portfolio projects as the production content source.
+4. Do not invent personal achievements or testimonials.
+5. Do not expose database or service-account credentials.
+6. Do not allow public administrator registration.
+7. Do not trust frontend authorization.
+8. Do not destructively compress original images.
+9. Do not create a second Neon project unnecessarily.
+10. Do not add unrelated infrastructure.
+11. Do not introduce paid services or automatic paid fallbacks without explicit approval.
+12. Do not silently change the selected technology stack.
+13. Do not leave important CMS controls as nonfunctional placeholders.
+14. Do not claim that something works without testing it.
+15. Do not overwrite useful existing work without inspecting it first.
+16. Do not create duplicate components or conflicting styling systems.
+17. Do not sacrifice mobile usability for desktop animation.
+18. Do not make the public website depend on the administrator being logged in.
+
+If a technical decision must change, explain why before implementing the alternative.
+
+## 21. FINAL DELIVERY
+
+When implementation is complete, provide:
+
+- What was built.
+- Repository structure.
+- Database tables and migrations created.
+- Firebase features integrated.
+- Cloudflare configuration completed.
+- Public sections completed.
+- Admin modules completed.
+- Tests performed and their results.
+- Missing credentials or external setup steps.
+- Deployment instructions.
+- Known limitations.
+
+Clearly distinguish:
+
+- Implemented.
+- Tested and verified.
+- Configured but not yet verified.
+- Waiting for owner action.
+
+The final product must be a real, maintainable, database-driven developer portfolio and CMS—not just an attractive design.
+
+Begin by inspecting the repository and producing the implementation plan. Then proceed through the phases, testing each major integration before moving forward.
