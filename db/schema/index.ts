@@ -100,7 +100,7 @@ export const siteSettings = pgTable('site_settings', {
   contactEmailPublic: text('contact_email_public').notNull().default(''),
   locationText: text('location_text').notNull().default(''),
   availabilityStatus: text('availability_status').notNull().default(''),
-  defaultTheme: text('default_theme').notNull().default('system'),
+  defaultTheme: text('default_theme').notNull().default('dark'),
   sectionVisibility: jsonb('section_visibility')
     .$type<SectionVisibilityConfig>()
     .notNull(),
