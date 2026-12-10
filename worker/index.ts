@@ -70,9 +70,9 @@ app.all('/api/auth/*', async (c) => {
   );
   for (const cookie of cookies) {
     const appCookie = cookie
-      .replace(/;\\s*Domain=[^;]+/gi, '')
-      .replace(/;\\s*Path=[^;]+/gi, '; Path=/');
-    responseHeaders.append('set-cookie', /;\\s*Path=/i.test(appCookie) ? appCookie : `${appCookie}; Path=/`);
+      .replace(/;\s*Domain=[^;]+/gi, '')
+      .replace(/;\s*Path=[^;]+/gi, '; Path=/');
+    responseHeaders.append('set-cookie', /;\s*Path=/i.test(appCookie) ? appCookie : `${appCookie}; Path=/`);
   }
 
   responseHeaders.delete('content-length');
