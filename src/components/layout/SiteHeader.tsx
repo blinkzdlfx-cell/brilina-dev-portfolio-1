@@ -10,7 +10,7 @@ export function SiteHeader() {
   const { site } = usePublicSite();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const brandName = site?.settings.brandName || 'Brilina';
+  const brandName = site?.settings.brandName || 'Brilina Dev';
   const navLabels = site?.settings.navLabels || {
     home: 'Home',
     projects: 'Projects',

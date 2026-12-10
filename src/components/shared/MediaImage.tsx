@@ -63,9 +63,9 @@ export function MediaImage({
           <p className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             {titleFallback || alt}
           </p>
-          <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
-            {captionFallback || 'Architecture & implementation overview'}
-          </p>
+          {captionFallback && (
+            <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">{captionFallback}</p>
+          )}
         </div>
       </div>
     );

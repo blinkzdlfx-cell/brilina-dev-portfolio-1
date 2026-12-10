@@ -55,7 +55,7 @@ export function AdminSkillsPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Skills — Brilina CMS';
+    document.title = 'Skills — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 

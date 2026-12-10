@@ -25,8 +25,8 @@ export const STARTER_SITE_SETTINGS: StarterSiteSettings = {
   id: 'default',
   siteTitle: 'Brilina Dev Portfolio',
   siteDescription:
-    'Software developer building responsive web applications, e-commerce experiences, and workflow automation systems.',
-  brandName: 'Brilina',
+    'Brilina Dev builds useful digital products for real-world problems.',
+  brandName: 'Brilina Dev',
   brandMarkUrl: '',
   profileImageId: null,
   navLabels: {
@@ -36,7 +36,7 @@ export const STARTER_SITE_SETTINGS: StarterSiteSettings = {
     services: 'Services',
     contact: 'Contact',
   },
-  footerText: 'Brilina Dev. Built with React, Hono, Neon, and Cloudflare Workers.',
+  footerText: 'Building useful digital products for real-world problems.',
   footerLinks: [
     { label: 'Projects', url: '/projects' },
     { label: 'About', url: '/about' },
@@ -46,7 +46,7 @@ export const STARTER_SITE_SETTINGS: StarterSiteSettings = {
   contactEmailPublic: '',
   locationText: '',
   availabilityStatus: 'Open to select software engineering inquiries',
-  defaultTheme: 'system',
+  defaultTheme: 'dark',
   sectionVisibility: {
     skills: true,
     services: true,
@@ -82,7 +82,7 @@ export const STARTER_HOMEPAGE_CONTENT = {
   contactCtaHeading: 'Have a project or workflow challenge in mind?',
   contactCtaBody:
     'Share your scope, timeline, or technical requirements through the inquiry form.',
-  contactCtaLabel: 'Contact Brilina',
+  contactCtaLabel: 'Contact Brilina Dev',
 };
 
 export const STARTER_ABOUT_CONTENT = {

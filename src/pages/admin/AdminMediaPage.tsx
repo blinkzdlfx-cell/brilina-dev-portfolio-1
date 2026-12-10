@@ -48,7 +48,7 @@ export function AdminMediaPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Media Library — Brilina CMS';
+    document.title = 'Media Library — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 

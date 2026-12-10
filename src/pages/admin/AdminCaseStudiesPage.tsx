@@ -83,7 +83,7 @@ export function AdminCaseStudiesPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Case Studies — Brilina CMS';
+    document.title = 'Case Studies — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 

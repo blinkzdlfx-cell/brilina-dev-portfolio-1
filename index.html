@@ -6,7 +6,7 @@
     <title>Brilina Dev Portfolio</title>
     <meta
       name="description"
-      content="Production developer portfolio and content management system for Brilina Dev."
+      content="Brilina Dev builds useful digital products for real-world problems."
     />
     <meta property="og:title" content="Brilina Dev Portfolio" />
     <meta
@@ -26,7 +26,7 @@
         try {
           var stored = localStorage.getItem('brilina-theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var resolved = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+          var resolved = stored === 'light' || stored === 'dark' ? stored : stored === 'system' ? (prefersDark ? 'dark' : 'light') : 'dark';
           if (resolved === 'dark') {
             document.documentElement.classList.add('dark');
           } else {

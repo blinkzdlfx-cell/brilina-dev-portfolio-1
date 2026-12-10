@@ -88,7 +88,7 @@ export function AdminLoginPage() {
             <span className="text-xs font-semibold">Administrator Access Only</span>
           </div>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            {mode === 'login' ? 'Sign in to Brilina CMS' : 'Reset administrator password'}
+            {mode === 'login' ? 'Sign in to Brilina Dev Admin' : 'Reset administrator password'}
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)]">
             {mode === 'login'

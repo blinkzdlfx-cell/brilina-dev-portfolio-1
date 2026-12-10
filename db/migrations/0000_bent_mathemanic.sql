@@ -275,7 +275,7 @@ CREATE TABLE "site_settings" (
 	"contact_email_public" text DEFAULT '' NOT NULL,
 	"location_text" text DEFAULT '' NOT NULL,
 	"availability_status" text DEFAULT '' NOT NULL,
-	"default_theme" text DEFAULT 'system' NOT NULL,
+	"default_theme" text DEFAULT 'dark' NOT NULL,
 	"section_visibility" jsonb NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );

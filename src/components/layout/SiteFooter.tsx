@@ -5,10 +5,10 @@ import { ThemeToggle } from '../shared/ThemeToggle';
 
 export function SiteFooter() {
   const { site } = usePublicSite();
-  const brandName = site?.settings.brandName || 'Brilina';
+  const brandName = site?.settings.brandName || 'Brilina Dev';
   const footerText =
     site?.settings.footerText ||
-    'Brilina Dev. Built with React, Hono, Neon PostgreSQL, and Cloudflare Workers.';
+    'Building useful digital products for real-world problems.';
   const footerLinks = site?.settings.footerLinks || [];
   const socialLinks = site?.socialLinks || [];
 
@@ -40,14 +40,6 @@ export function SiteFooter() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link
-                    to="/admin"
-                    className="hover:text-[var(--text-primary)] transition-colors"
-                  >
-                    Admin CMS
-                  </Link>
-                </li>
               </ul>
             </div>
 
