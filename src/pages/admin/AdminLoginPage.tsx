@@ -29,7 +29,7 @@ export function AdminLoginPage() {
     setError(null);
     setNotice(null);
 
-    if (!firebaseConfigured) {
+    if (!authConfigured) {
       setError(
         'Neon administrator sign-in is not configured yet. Please check the application environment.'
       );
