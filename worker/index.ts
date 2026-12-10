@@ -9,7 +9,7 @@ const app = new Hono<{
   Variables: AppVariables;
 }>();
 
-// Security headers across all API responses
+// Security headers across all API responses.
 app.use('/api/*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
@@ -17,7 +17,7 @@ app.use('/api/*', async (c, next) => {
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 });
 
-// Safe CORS: never use wildcard '*' on authenticated endpoints; allow configured APP_URL or same-origin
+// Safe CORS: never use wildcard '*' on authenticated endpoints.
 app.use(
   '/api/*',
   cors({
@@ -32,26 +32,70 @@ app.use(
     },
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   })
 );
+
+// Keep Neon Auth first-party to the app origin. This also avoids third-party-cookie
+// restrictions when the frontend and Managed Better Auth use different domains.
+app.all('/api/auth/*', async (c) => {
+  const baseUrl = c.env.NEON_AUTH_BASE_URL?.trim();
+  if (!baseUrl) {
+    return c.json({ error: 'Neon Better Auth is not configured.', code: 'NEON_AUTH_NOT_CONFIGURED' }, 503);
+  }
+
+  const incomingUrl = new URL(c.req.url);
+  const authPath = incomingUrl.pathname.replace(/^\/api\/auth(?=\/|$)/, '') || '/';
+  const targetUrl = `${baseUrl.replace(/\/+$/, '')}${authPath}${incomingUrl.search}`;
+  const headers = new Headers(c.req.raw.headers);
+  headers.delete('host');
+  headers.set('origin', c.req.header('origin') || incomingUrl.origin);
+  headers.set('x-forwarded-host', incomingUrl.host);
+  headers.set('x-forwarded-proto', incomingUrl.protocol.replace(':', ''));
+
+  const upstreamRequest = new Request(targetUrl, {
+    method: c.req.method,
+    headers,
+    body: ['GET', 'HEAD'].includes(c.req.method) ? undefined : c.req.raw.body,
+    redirect: 'manual',
+  });
+  const upstream = await fetch(upstreamRequest);
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.delete('set-cookie');
+
+  const cookieHeaders = upstream.headers as Headers & { getSetCookie?: () => string[] };
+  const cookies = cookieHeaders.getSetCookie?.() ?? (
+    upstream.headers.get('set-cookie') ? [upstream.headers.get('set-cookie')!] : []
+  );
+  for (const cookie of cookies) {
+    const appCookie = cookie
+      .replace(/;\\s*Domain=[^;]+/gi, '')
+      .replace(/;\\s*Path=[^;]+/gi, '; Path=/');
+    responseHeaders.append('set-cookie', /;\\s*Path=/i.test(appCookie) ? appCookie : `${appCookie}; Path=/`);
+  }
+
+  responseHeaders.delete('content-length');
+  responseHeaders.delete('content-encoding');
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
+});
 
 app.route('/api/public', publicRoutes);
 app.route('/api/admin', adminRoutes);
 
-app.all('/api/*', (c) => {
-  return c.json({ error: 'API endpoint not found.' }, 404);
-});
+app.all('/api/*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
 
 app.onError((err, c) => {
   console.error('Unhandled API error:', err instanceof Error ? err.message : 'Unknown error');
   return c.json({ error: 'Internal server error.' }, 500);
 });
 
-// Fallback to Cloudflare static assets (with SPA fallback configured in wrangler.jsonc)
+// Fallback to Cloudflare static assets (with SPA fallback configured in wrangler.jsonc).
 app.all('*', async (c) => {
-  if (c.env.ASSETS) {
-    return c.env.ASSETS.fetch(c.req.raw);
-  }
+  if (c.env.ASSETS) return c.env.ASSETS.fetch(c.req.raw);
   return c.json({ error: 'Static assets binding not available in this runtime.' }, 404);
 });
 
