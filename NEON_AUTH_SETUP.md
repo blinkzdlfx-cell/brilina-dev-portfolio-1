@@ -2,6 +2,13 @@
 
 ## Configuration
 
+The production `main` branch has already been provisioned with Neon Managed Better Auth. Its server-side endpoints are:
+
+- Auth base URL: `https://ep-orange-shadow-bg0gq0lp.neonauth.c-9.eu-central-1.aws.neon.tech/portfolio/auth`
+- JWKS URL: `https://ep-orange-shadow-bg0gq0lp.neonauth.c-9.eu-central-1.aws.neon.tech/portfolio/auth/.well-known/jwks.json`
+
+The main branch is configured for email/password sign-in, required email verification, and disabled public sign-up. Local trusted origins `http://localhost:3000` and `http://localhost:5173` are enabled. Add the deployed portfolio origin before production sign-in.
+
 The application uses Neon Managed Better Auth for administrator email/password authentication.
 
 1. Enable Neon Auth for the target Neon branch with the Better Auth provider.
@@ -42,6 +49,8 @@ Existing Firebase passwords and Firebase sessions cannot be transferred to Neon 
 - A valid user account that does not match `ADMIN_EMAIL` is not an administrator.
 
 ## Neon Object Storage
+
+The production main-branch S3 endpoint is `https://br-little-block-bgxfww32.storage.c-9.eu-central-1.aws.neon.tech` in region `eu-central-1`.
 
 The application uses the private `brilina-portfolio-media` bucket.
 
