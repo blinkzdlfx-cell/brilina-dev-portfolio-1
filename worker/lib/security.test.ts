@@ -1,63 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SlidingWindowRateLimiter, validateFirebaseClaims } from './security';
+import { SlidingWindowRateLimiter, validateNeonAuthClaims } from './security';
 
-test('validateFirebaseClaims accepts valid verified admin token', () => {
+test('validateNeonAuthClaims accepts a verified administrator from the configured Neon Auth issuer', () => {
   const now = 1_800_000_000;
-  const identity = validateFirebaseClaims(
+  const identity = validateNeonAuthClaims(
     {
-      aud: 'brilina-prod',
-      iss: 'https://securetoken.google.com/brilina-prod',
+      aud: 'https://auth.example.neon.tech',
+      iss: 'https://auth.example.neon.tech',
       sub: 'admin-uid-123',
-      exp: now + 3600,
-      iat: now - 60,
-      email: 'owner@brilina.dev',
-      email_verified: true,
-      admin: true,
+      exp: now + 900,
+      iat: now - 30,
+      email: 'owner@example.com',
+      emailVerified: true,
+      role: 'authenticated',
     },
-    'brilina-prod',
-    'owner@brilina.dev',
+    'https://auth.example.neon.tech/portfolio/auth',
+    'owner@example.com',
     now
   );
 
   assert.equal(identity.uid, 'admin-uid-123');
+  assert.equal(identity.email, 'owner@example.com');
+  assert.equal(identity.emailVerified, true);
   assert.equal(identity.isAdmin, true);
 });
 
-test('validateFirebaseClaims rejects missing admin claim or unverified email', () => {
+test('validateNeonAuthClaims rejects unverified email, wrong administrator, and wrong issuer', () => {
   const now = 1_800_000_000;
+  const baseClaims = {
+    aud: 'https://auth.example.neon.tech',
+    iss: 'https://auth.example.neon.tech',
+    sub: 'user-1',
+    exp: now + 900,
+    iat: now - 30,
+    email: 'owner@example.com',
+    emailVerified: true,
+  };
+
   assert.throws(() =>
-    validateFirebaseClaims(
-      {
-        aud: 'brilina-prod',
-        iss: 'https://securetoken.google.com/brilina-prod',
-        sub: 'user-1',
-        exp: now + 300,
-        iat: now - 10,
-        email: 'owner@brilina.dev',
-        email_verified: true,
-        admin: false,
-      },
-      'brilina-prod',
-      undefined,
+    validateNeonAuthClaims(
+      { ...baseClaims, emailVerified: false },
+      'https://auth.example.neon.tech/portfolio/auth',
+      'owner@example.com',
       now
     )
   );
 
   assert.throws(() =>
-    validateFirebaseClaims(
-      {
-        aud: 'brilina-prod',
-        iss: 'https://securetoken.google.com/brilina-prod',
-        sub: 'user-1',
-        exp: now + 300,
-        iat: now - 10,
-        email: 'owner@brilina.dev',
-        email_verified: false,
-        admin: true,
-      },
-      'brilina-prod',
-      undefined,
+    validateNeonAuthClaims(
+      baseClaims,
+      'https://auth.example.neon.tech/portfolio/auth',
+      'different@example.com',
+      now
+    )
+  );
+
+  assert.throws(() =>
+    validateNeonAuthClaims(
+      { ...baseClaims, iss: 'https://attacker.example' },
+      'https://auth.example.neon.tech/portfolio/auth',
+      'owner@example.com',
       now
     )
   );
@@ -75,6 +78,5 @@ test('SlidingWindowRateLimiter blocks requests past threshold within window', ()
   assert.equal(blocked.allowed, false);
   assert.ok(blocked.retryAfterSec >= 57);
 
-  // After window expires, requests are permitted again
   assert.equal(limiter.check('ip-1', t0 + 61_000).allowed, true);
 });
