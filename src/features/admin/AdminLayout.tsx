@@ -100,7 +100,7 @@ export function AdminLayout() {
       <div className="space-y-6 overflow-y-auto p-4">
         <div className="flex items-center justify-between px-2">
           <Link to="/admin" className="font-display text-base font-bold text-[var(--text-primary)]">
-            Brilina CMS
+            Brilina Dev Admin
           </Link>
           <button
             type="button"
@@ -195,7 +195,7 @@ export function AdminLayout() {
               <Menu className="h-4 w-4" />
             </button>
             <span className="text-xs font-medium text-[var(--text-muted)]">
-              Brilina Portfolio Admin
+              Brilina Dev Admin
             </span>
           </div>
 
