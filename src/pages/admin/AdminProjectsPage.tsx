@@ -98,7 +98,7 @@ export function AdminProjectsPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Projects — Brilina CMS';
+    document.title = 'Projects — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
