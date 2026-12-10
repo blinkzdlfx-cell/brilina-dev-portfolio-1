@@ -5,7 +5,7 @@ interface CachedJwks {
   expiresAt: number;
 }
 
-interface NeonAuthTokenClaims {
+export interface NeonAuthTokenClaims {
   aud?: unknown;
   iss?: unknown;
   sub?: unknown;
@@ -29,6 +29,49 @@ function base64UrlToUint8Array(input: string): Uint8Array {
 
 function decodeBase64UrlJson<T>(segment: string): T {
   return JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(segment))) as T;
+}
+
+export function validateNeonAuthClaims(
+  claims: NeonAuthTokenClaims,
+  authBaseUrl: string,
+  expectedAdminEmail: string,
+  nowSeconds = Math.floor(Date.now() / 1000)
+): AdminIdentity {
+  const expectedOrigin = new URL(authBaseUrl).origin;
+  const audienceMatches =
+    claims.aud === expectedOrigin ||
+    (Array.isArray(claims.aud) && claims.aud.includes(expectedOrigin));
+
+  if (claims.iss !== expectedOrigin || !audienceMatches) {
+    throw new Error('Neon Auth token issuer or audience is invalid.');
+  }
+  if (typeof claims.exp !== 'number' || claims.exp <= nowSeconds) {
+    throw new Error('Authentication token has expired.');
+  }
+  if (typeof claims.iat !== 'number' || claims.iat > nowSeconds + 60) {
+    throw new Error('Invalid authentication token issue time.');
+  }
+
+  const subject = typeof claims.sub === 'string' ? claims.sub : claims.id;
+  if (typeof subject !== 'string' || !subject.trim()) {
+    throw new Error('Neon Auth token is missing its subject.');
+  }
+  if (typeof claims.email !== 'string' || !claims.email.trim()) {
+    throw new Error('Neon Auth token does not include an email address.');
+  }
+  if (claims.emailVerified !== true && claims.email_verified !== true) {
+    throw new Error('Administrator email address must be verified.');
+  }
+  if (!expectedAdminEmail || claims.email.toLowerCase() !== expectedAdminEmail.toLowerCase()) {
+    throw new Error('Authenticated account is not the authorized administrator.');
+  }
+
+  return {
+    uid: subject,
+    email: claims.email,
+    emailVerified: true,
+    isAdmin: true,
+  };
 }
 
 async function fetchNeonJwks(jwksUrl: string): Promise<Record<string, JsonWebKey>> {
@@ -72,52 +115,21 @@ export async function verifyNeonAuthToken(
   if (!jwk) throw new Error('Neon Auth token signing key was not recognized.');
 
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['verify']);
+  const signature = new Uint8Array(base64UrlToUint8Array(signatureSegment));
+  const signingInput = new TextEncoder().encode(`${headerSegment}.${payloadSegment}`);
   const verified = await crypto.subtle.verify(
     { name: 'Ed25519' },
     key,
-    base64UrlToUint8Array(signatureSegment),
-    new TextEncoder().encode(`${headerSegment}.${payloadSegment}`)
+    signature.buffer as ArrayBuffer,
+    signingInput.buffer as ArrayBuffer
   );
   if (!verified) throw new Error('Neon Auth token signature verification failed.');
 
-  const claims = decodeBase64UrlJson<NeonAuthTokenClaims>(payloadSegment);
-  const expectedOrigin = new URL(authBaseUrl).origin;
-  const audienceMatches =
-    claims.aud === expectedOrigin ||
-    (Array.isArray(claims.aud) && claims.aud.includes(expectedOrigin));
-
-  if (claims.iss !== expectedOrigin || !audienceMatches) {
-    throw new Error('Neon Auth token issuer or audience is invalid.');
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (typeof claims.exp !== 'number' || claims.exp <= now) {
-    throw new Error('Authentication token has expired.');
-  }
-  if (typeof claims.iat !== 'number' || claims.iat > now + 60) {
-    throw new Error('Invalid authentication token issue time.');
-  }
-
-  const subject = typeof claims.sub === 'string' ? claims.sub : claims.id;
-  if (typeof subject !== 'string' || !subject.trim()) {
-    throw new Error('Neon Auth token is missing its subject.');
-  }
-  if (typeof claims.email !== 'string' || !claims.email.trim()) {
-    throw new Error('Neon Auth token does not include an email address.');
-  }
-  if (claims.emailVerified !== true && claims.email_verified !== true) {
-    throw new Error('Administrator email address must be verified.');
-  }
-  if (!expectedAdminEmail || claims.email.toLowerCase() !== expectedAdminEmail.toLowerCase()) {
-    throw new Error('Authenticated account is not the authorized administrator.');
-  }
-
-  return {
-    uid: subject,
-    email: claims.email,
-    emailVerified: true,
-    isAdmin: true,
-  };
+  return validateNeonAuthClaims(
+    decodeBase64UrlJson<NeonAuthTokenClaims>(payloadSegment),
+    authBaseUrl,
+    expectedAdminEmail
+  );
 }
 
 export async function hashClientIp(ip: string): Promise<string> {
