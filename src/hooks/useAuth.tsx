@@ -1,19 +1,20 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import {
-  getFirebaseAuth,
-  isFirebaseClientConfigured,
-  sendFirebasePasswordReset,
-  signInFirebaseAdmin,
-  signOutFirebaseAdmin,
-} from '../lib/firebase';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { authClient, isNeonAuthClientConfigured } from '../lib/auth';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  image?: string | null;
+}
 
 interface AuthContextValue {
-  user: User | null;
+  user: AuthUser | null;
   isAdmin: boolean;
   emailVerified: boolean;
   loading: boolean;
-  firebaseConfigured: boolean;
+  authConfigured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -23,72 +24,89 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const firebaseConfigured = isFirebaseClientConfigured();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
-  const [loading, setLoading] = useState(firebaseConfigured);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!firebaseConfigured) {
+  const getFreshToken = useCallback(async (): Promise<string> => {
+    const result = await authClient.token();
+    if (result.error) {
+      throw new Error(result.error.message || 'Unable to refresh the administrator session.');
+    }
+    const token = result.data?.token;
+    if (!token) throw new Error('Not authenticated.');
+    return token;
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    if (!isNeonAuthClientConfigured) {
+      setUser(null);
+      setIsAdmin(false);
+      setEmailVerified(false);
       setLoading(false);
       return;
     }
 
-    const auth = getFirebaseAuth();
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    try {
+      const result = await authClient.getSession();
+      if (result.error) throw new Error(result.error.message || 'Unable to load the session.');
 
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      const nextUser = result.data?.user as AuthUser | undefined;
       if (!nextUser) {
         setUser(null);
         setIsAdmin(false);
         setEmailVerified(false);
-        setLoading(false);
         return;
       }
 
-      try {
-        const tokenResult = await nextUser.getIdTokenResult();
-        setUser(nextUser);
-        setEmailVerified(nextUser.emailVerified);
-        setIsAdmin(tokenResult.claims.admin === true && nextUser.emailVerified);
-      } catch {
-        setUser(null);
-        setIsAdmin(false);
-        setEmailVerified(false);
-      } finally {
-        setLoading(false);
-      }
-    });
+      setUser(nextUser);
+      setEmailVerified(nextUser.emailVerified === true);
 
-    return () => unsubscribe();
-  }, [firebaseConfigured]);
+      if (nextUser.emailVerified !== true) {
+        setIsAdmin(false);
+        return;
+      }
+
+      const token = await getFreshToken();
+      const response = await fetch('/api/admin/session', {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+      });
+      setIsAdmin(response.ok);
+    } catch {
+      setUser(null);
+      setIsAdmin(false);
+      setEmailVerified(false);
+    } finally {
+      setLoading(false);
+    }
+  }, [getFreshToken]);
+
+  useEffect(() => {
+    void refreshSession();
+    const handleFocus = () => void refreshSession();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refreshSession]);
 
   const signIn = async (email: string, password: string) => {
-    const loggedInUser = await signInFirebaseAdmin(email, password);
-    const tokenResult = await loggedInUser.getIdTokenResult(true);
-    setUser(loggedInUser);
-    setEmailVerified(loggedInUser.emailVerified);
-    setIsAdmin(tokenResult.claims.admin === true && loggedInUser.emailVerified);
+    await authClient.signIn.email({ email, password, rememberMe: true });
+    await refreshSession();
   };
 
   const signOut = async () => {
-    await signOutFirebaseAdmin();
+    await authClient.signOut();
     setUser(null);
     setIsAdmin(false);
     setEmailVerified(false);
   };
 
   const sendPasswordReset = async (email: string) => {
-    await sendFirebasePasswordReset(email);
-  };
-
-  const getFreshToken = async (): Promise<string> => {
-    if (!user) throw new Error('Not authenticated.');
-    return user.getIdToken();
+    await authClient.requestPasswordReset({
+      email,
+      redirectTo: new URL('/admin/login', window.location.origin).toString(),
+    });
   };
 
   return (
@@ -98,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin,
         emailVerified,
         loading,
-        firebaseConfigured,
+        authConfigured: isNeonAuthClientConfigured,
         signIn,
         signOut,
         sendPasswordReset,
