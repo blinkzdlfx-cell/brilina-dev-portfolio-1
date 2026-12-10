@@ -68,5 +68,6 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "description": "Brilina Dev Portfolio — React, Cloudflare Workers, Neon PostgreSQL, Managed Better Auth, and Neon Object Storage."
 }
