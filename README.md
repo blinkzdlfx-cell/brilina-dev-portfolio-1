@@ -43,3 +43,7 @@ A full-stack developer portfolio and administrator CMS built with React, TypeScr
 - `DATABASE.md` — Neon PostgreSQL schema and migration workflow.
 - `NEON_AUTH_SETUP.md` — Managed Better Auth and initial administrator setup.
 - `CLOUDFLARE_DEPLOYMENT.md` — Worker variables, secrets, and deployment.
+
+## Continuous Integration
+
+GitHub Actions runs on pushes to `main` and pull requests targeting `main`. The workflow installs the frozen Bun lockfile, runs TypeScript validation and the test suite, creates the production build, and performs a Wrangler Cloudflare Worker dry run.
