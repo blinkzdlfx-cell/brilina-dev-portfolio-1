@@ -34,7 +34,7 @@ export function AdminHomepagePage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Homepage Content — Brilina CMS';
+    document.title = 'Homepage Content — Brilina Dev Admin';
     getFreshToken()
       .then((t) => adminApi.getSettings(t))
       .then((res) => {
@@ -185,7 +185,7 @@ export function AdminAboutPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'About Content — Brilina CMS';
+    document.title = 'About Content — Brilina Dev Admin';
     getFreshToken()
       .then((t) => adminApi.getSettings(t))
       .then((res) => {
@@ -321,7 +321,7 @@ export function AdminSocialLinksPage() {
   }, [getFreshToken]);
 
   useEffect(() => {
-    document.title = 'Social Links — Brilina CMS';
+    document.title = 'Social Links — Brilina Dev Admin';
     void loadAll();
   }, [loadAll]);
 
@@ -480,7 +480,7 @@ export function AdminSeoPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'SEO Settings — Brilina CMS';
+    document.title = 'SEO Settings — Brilina Dev Admin';
     getFreshToken()
       .then((t) => adminApi.listSeo(t))
       .then((res) => {
@@ -606,7 +606,7 @@ export function AdminSettingsPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'General Settings — Brilina CMS';
+    document.title = 'General Settings — Brilina Dev Admin';
     getFreshToken()
       .then((t) => adminApi.getSettings(t))
       .then((res) => {
