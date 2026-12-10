@@ -1,33 +1,45 @@
-# Database Architecture & Migrations
+# Database and Object Storage
 
-## Target Neon Project
+## Neon Project
 
-- **Project Name:** Brilina Dev Portfolio
-- **Neon Project ID:** `hidden-star-30650233`
+- **Project:** Brilina Dev Portfolio
+- **Project ID:** `hidden-star-30650233`
 - **Database:** `portfolio`
-- **Branch:** `main`
+- **Primary branch:** `main`
 - **Region:** `aws-eu-central-1`
-- **PostgreSQL Version:** 18
+- **PostgreSQL:** 18
 
-## Schema Summary (`db/schema/index.ts`)
+## Application Schema
 
-- **Site & Pages:** `site_settings`, `homepage_content`, `about_content`, `seo_metadata`, `social_links`
-- **Portfolio & Media:** `projects`, `project_images`, `project_technologies`, `case_studies`, `media_assets`
-- **Capabilities & Credentials:** `skill_categories`, `skills`, `services`, `service_features`, `experience`, `education`, `certifications`
-- **Engagement & Audit:** `testimonials`, `pricing_packages`, `pricing_features`, `faqs`, `contact_messages`, `admin_activity_logs`
+The Drizzle schema in `db/schema/index.ts` owns the portfolio application tables:
 
-## Migration & Seed Workflow
+- **Site and pages:** `site_settings`, `homepage_content`, `about_content`, `seo_metadata`, `social_links`
+- **Portfolio and media metadata:** `projects`, `project_images`, `project_technologies`, `case_studies`, `media_assets`
+- **Capabilities and credentials:** `skill_categories`, `skills`, `services`, `service_features`, `experience`, `education`, `certifications`
+- **Engagement and audit:** `testimonials`, `pricing_packages`, `pricing_features`, `faqs`, `contact_messages`, `admin_activity_logs`
 
-1. Set `DATABASE_URL` in `.env` (pointing to Neon project `hidden-star-30650233`, database `portfolio`).
-2. Generate migrations after schema edits:
+Neon Managed Better Auth owns its authentication tables separately. Do not add Better Auth managed tables to the Drizzle application schema or apply application migrations to the managed auth schema.
+
+## Migration Workflow
+
+1. Set the Neon connection string in `DATABASE_URL`.
+2. Generate migrations after editing `db/schema/index.ts`:
    ```bash
-   npm run db:generate
+   bun run db:generate
    ```
-3. Apply SQL migrations in `db/migrations/`:
+3. Review the generated SQL, then apply it:
    ```bash
-   npm run db:migrate
+   bun run db:migrate
    ```
-4. Seed initial configuration and the three editable reference projects (`Beulah Foods`, `Your Portion`, `NELPRITAD CLIENTS`):
+4. Optional starter data:
    ```bash
-   npx tsx db/seed/run-seed.ts
+   bun run db:seed
    ```
+
+## Neon Object Storage
+
+- Bucket: `brilina-portfolio-media`
+- Access level: private
+- S3 endpoint, region, and credentials are branch-specific; retrieve them from Neon Storage settings.
+- The Worker uses `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `NEON_STORAGE_BUCKET`.
+- The browser never receives storage credentials. Public media access is mediated by the Worker; private administrator previews use one-hour presigned GET URLs.

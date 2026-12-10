@@ -1,42 +1,56 @@
-# Cloudflare Workers Deployment Guide
+# Cloudflare Workers Deployment
 
-This project uses a single Cloudflare Worker (`wrangler.jsonc` -> `worker/index.ts`) to serve both the compiled Vite React SPA (`dist/`) via the `ASSETS` binding and all Hono API routes (`/api/*`).
+The project deploys as one Cloudflare Worker. Wrangler serves the Vite SPA through the `ASSETS` binding and routes `/api/*` requests through Hono.
 
-## 1. Configure Public Build Variables
+## Build-Time Frontend Variable
 
-Vite embeds `VITE_*` variables during `npm run build`. Provide them in `.env.production` or your CI/CD build environment:
-- `VITE_FIREBASE_API_KEY`
-- `VITE_FIREBASE_AUTH_DOMAIN`
-- `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
-- `VITE_FIREBASE_APP_ID`
+Set this when building the frontend:
 
-## 2. Configure Cloudflare Worker Secrets
+- `VITE_NEON_AUTH_URL=/api/auth`
 
-Set sensitive server-side credentials via Wrangler (never commit secrets or put them in `wrangler.jsonc`):
+This must remain a same-origin path. Do not set it to the Neon upstream hostname; the Worker proxies auth requests so Better Auth session cookies are first-party to the portfolio domain.
+
+## Worker Variables and Secrets
+
+Set the following in Cloudflare Worker settings or with Wrangler.
+
+Server-side secrets:
 
 ```bash
 npx wrangler secret put DATABASE_URL
-npx wrangler secret put FIREBASE_PROJECT_ID
+npx wrangler secret put NEON_AUTH_BASE_URL
+npx wrangler secret put NEON_AUTH_JWKS_URL
 npx wrangler secret put ADMIN_EMAIL
-npx wrangler secret put APP_URL
+npx wrangler secret put AWS_ACCESS_KEY_ID
+npx wrangler secret put AWS_SECRET_ACCESS_KEY
 ```
 
-*(Note: `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` are only needed when running `scripts/bootstrap-admin.ts` locally or in CI; runtime Worker verification uses Google's public JWKs and `FIREBASE_PROJECT_ID`.)*
+Non-secret Worker variables:
 
-## 3. Local Worker Testing
+- `APP_URL` — exact deployed origin, e.g. `https://portfolio.example.com`.
+- `AWS_ENDPOINT_URL_S3` — S3 endpoint shown in the Neon Storage settings for the production branch.
+- `AWS_REGION` — region shown by Neon Storage (the current project uses `eu-central-1`).
+- `NEON_STORAGE_BUCKET` — `brilina-portfolio-media`.
+- `ENVIRONMENT` — `production`.
 
-Create a `.dev.vars` file (gitignored) with your secrets, build the frontend, and start Wrangler locally:
+Add the deployed `APP_URL` to Neon Auth trusted origins. Keep `http://localhost:3000` trusted only for local development.
+
+## Local Development
+
+Copy `.env.example` to `.env`, fill in the same server-side values for the development branch, and set `APP_URL=http://localhost:3000`.
 
 ```bash
-npm run build
-npm run worker:dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-## 4. Production Deployment
+The Express + Vite bridge forwards `/api/*` requests to the same Hono Worker app used in production.
+
+## Deploy
 
 ```bash
-npm run worker:deploy
+bun run build
+npx wrangler deploy
 ```
 
-This runs `vite build` followed by `npx wrangler deploy`. To attach a custom domain, configure a Custom Domain under your Worker's **Settings -> Domains & Routes** in the Cloudflare Dashboard and set `APP_URL` to match `https://your-domain.com`.
+After configuring the production Neon Auth branch and S3 credentials, verify the full browser flow: sign in, password reset, administrator session, media upload, public media delivery, private media preview, and media deletion. A Wrangler dry run alone does not prove those integrations work.

@@ -9,8 +9,12 @@ export function isDatabaseConfigured(env: WorkerEnv): boolean {
   return Boolean(env.DATABASE_URL && env.DATABASE_URL.trim().length > 0);
 }
 
-export function isFirebaseServerConfigured(env: WorkerEnv): boolean {
-  return Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_PROJECT_ID.trim().length > 0);
+export function isNeonAuthConfigured(env: WorkerEnv): boolean {
+  return Boolean(
+    env.NEON_AUTH_BASE_URL?.trim() &&
+    env.NEON_AUTH_JWKS_URL?.trim() &&
+    env.ADMIN_EMAIL?.trim()
+  );
 }
 
 export function getDb(env: WorkerEnv): PortfolioDatabase {

@@ -43,6 +43,35 @@ async function requestJson<T>(
   return data;
 }
 
+async function uploadMultipart<T>(
+  url: string,
+  token: string,
+  body: FormData,
+  onProgress: (percent: number) => void
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error while uploading the media file.'));
+    xhr.onabort = () => reject(new Error('Media upload was cancelled.'));
+    xhr.onload = () => {
+      const data = JSON.parse(xhr.responseText || '{}') as { error?: string } & T;
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(data.error || `Upload failed (${xhr.status})`));
+        return;
+      }
+      resolve(data);
+    };
+    xhr.send(body);
+  });
+}
+
 export const publicApi = {
   health: () => requestJson<HealthStatus>('/api/public/health'),
   site: () => requestJson<PublicSiteBundle>('/api/public/site'),
@@ -285,12 +314,8 @@ export const adminApi = {
 
   listMedia: (token: string) =>
     requestJson<{ items: MediaAssetItem[] }>('/api/admin/media', { token }),
-  registerMedia: (token: string, body: unknown) =>
-    requestJson<{ item: MediaAssetItem }>('/api/admin/media', {
-      token,
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
+  uploadMedia: (token: string, body: FormData, onProgress: (percent: number) => void) =>
+    uploadMultipart<{ item: MediaAssetItem }>('/api/admin/media/upload', token, body, onProgress),
   updateMedia: (token: string, id: string, body: unknown) =>
     requestJson<{ item: MediaAssetItem }>(`/api/admin/media/${id}`, {
       token,
@@ -298,7 +323,7 @@ export const adminApi = {
       body: JSON.stringify(body),
     }),
   deleteMedia: (token: string, id: string) =>
-    requestJson<{ ok: boolean; deletedStoragePath?: string }>(`/api/admin/media/${id}`, {
+    requestJson<{ ok: boolean; storageCleanupPending?: boolean }>(`/api/admin/media/${id}`, {
       token,
       method: 'DELETE',
     }),

@@ -23,6 +23,7 @@ import {
   AdminExperiencePage,
 } from './pages/admin/AdminCredentialsPages';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { AdminResetPasswordPage } from './pages/admin/AdminResetPasswordPage';
 import { AdminMediaPage } from './pages/admin/AdminMediaPage';
 import { AdminMessagesPage } from './pages/admin/AdminMessagesPage';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
@@ -56,6 +57,7 @@ export default function App() {
 
               {/* Admin Authentication */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
 
               {/* Protected Admin CMS Routes */}
               <Route path="/admin" element={<AdminLayout />}>

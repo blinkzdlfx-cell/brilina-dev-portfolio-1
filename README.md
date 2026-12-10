@@ -1,39 +1,45 @@
 # Brilina Dev Portfolio
 
-Full-stack developer portfolio and authenticated content management system built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Motion, Hono on Cloudflare Workers, Neon PostgreSQL (Drizzle ORM), and Firebase Authentication & Storage.
+A full-stack developer portfolio and administrator CMS built with React, TypeScript, Vite, Tailwind CSS, Hono on Cloudflare Workers, Neon PostgreSQL, Neon Managed Better Auth, and Neon Object Storage.
 
 ## Stack
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI (`shadcn/ui`), Lucide icons, Motion, React Router, React Hook Form, Zod
-- **Backend API:** Hono (`worker/index.ts`) running on Cloudflare Workers (with `server.ts` Express + Vite bridge for local development)
-- **Database:** Neon PostgreSQL (`hidden-star-30650233` / `portfolio`) with Drizzle ORM & SQL migrations (`db/migrations/`)
-- **Auth & Media:** Firebase Authentication (admin-only email/password, email verification, password reset, custom `admin` claim) and Firebase Storage (original-quality uploads)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI, Lucide, Motion, React Router, React Hook Form, and Zod.
+- **API/runtime:** Hono on Cloudflare Workers. `server.ts` provides the Express + Vite local development bridge.
+- **Database:** Neon PostgreSQL with Drizzle ORM and SQL migrations.
+- **Authentication:** Neon Managed Better Auth with email/password, verified-email enforcement, a server-side `ADMIN_EMAIL` allowlist, and a first-party `/api/auth/*` Worker proxy.
+- **Media:** Private Neon Object Storage bucket accessed through its S3-compatible API. Public media is streamed through the Worker after a database visibility check; private media uses expiring signed download URLs.
 
 ## Quick Start
 
-1. Install dependencies:
+1. Install Bun 1.4.5 and dependencies:
    ```bash
-   npm install
+   bun install --frozen-lockfile
    ```
-2. Copy `.env.example` to `.env` and populate your Neon `DATABASE_URL` and Firebase credentials.
-3. Apply database migrations and optional initial starter seed:
+2. Copy `.env.example` to `.env`. Configure the Neon database, Neon Auth URLs, administrator email, and Neon Object Storage S3 credentials.
+3. Apply the portfolio database migrations:
    ```bash
-   npm run db:migrate
-   npx tsx db/seed/run-seed.ts
+   bun run db:migrate
    ```
-4. Start local development server:
+4. If the administrator account does not exist, temporarily enable email/password sign-up in Neon Auth, set `ADMIN_PASSWORD` locally, and run:
    ```bash
-   npm run dev
+   bun run admin:bootstrap
    ```
-5. Run unit tests & typecheck:
+   Verify the administrator email, remove `ADMIN_PASSWORD` from `.env`, then disable public sign-up in Neon Auth.
+5. Start local development:
    ```bash
-   npm test
-   npm run lint
+   bun run dev
+   ```
+6. Validate:
+   ```bash
+   bun run lint
+   bun run test
+   bun run build
    ```
 
 ## Documentation
 
-- `ARCHITECTURE.md` — System architecture and trust boundaries
-- `DATABASE.md` — Neon PostgreSQL schema and migration workflow
-- `FIREBASE_SETUP.md` — Auth, Storage rules, and admin claim bootstrap
-- `CLOUDFLARE_DEPLOYMENT.md` — Worker build, secrets, and deployment
+- `ARCHITECTURE.md` — Runtime topology, auth boundary, and media delivery.
+- `DATABASE.md` — Neon PostgreSQL schema and migration workflow.
+- `NEON_AUTH_SETUP.md` — Managed Better Auth and initial administrator setup.
+- `CLOUDFLARE_DEPLOYMENT.md` — Worker variables, secrets, and deployment.

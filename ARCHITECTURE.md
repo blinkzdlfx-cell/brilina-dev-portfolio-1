@@ -1,25 +1,45 @@
 # Architecture Overview
 
-## High-Level Topology
+## Runtime Topology
 
 ```
-Browser (React SPA + Firebase Web SDK)
-   ├── Public Routes (/, /projects, /about, /services, /contact)
-   │      └── GET /api/public/* , POST /api/public/contact
-   └── Protected CMS (/admin/*)
-          ├── Direct original media uploads -> Firebase Storage (/portfolio/public|private/*)
-          └── Authenticated API calls (Authorization: Bearer <Firebase ID Token>) -> /api/admin/*
+Browser (React SPA)
+  ├── Public pages
+  │     └── /api/public/* -> Hono -> Neon PostgreSQL
+  │
+  └── Administrator CMS
+        ├── /api/auth/* -> same-origin Worker proxy -> Neon Managed Better Auth
+        ├── /api/admin/* -> Bearer token -> EdDSA/JWKS verification
+        │                 -> ADMIN_EMAIL allowlist -> Drizzle -> Neon PostgreSQL
+        └── Multipart media upload -> Hono -> Neon Object Storage (S3 API)
 
-Cloudflare Worker (worker/index.ts)
-   ├── ASSETS binding -> Built Vite React SPA (dist/) with SPA fallback
-   └── Hono Router
-          ├── /api/public/* -> Neon PostgreSQL read queries (published only) & rate-limited contact inserts
-          └── /api/admin/*  -> Web Crypto RS256 Firebase JWT verification -> Drizzle ORM -> Neon PostgreSQL
+Cloudflare Worker
+  ├── ASSETS binding -> Vite production build
+  ├── /api/auth/* -> Neon Auth upstream, with session cookies scoped to the app origin
+  ├── /api/public/* -> published portfolio data
+  ├── /api/public/media/:id -> public-visibility check -> private S3 bucket read
+  └── /api/admin/* -> verified administrator session -> protected CMS operations
 ```
 
-## Key Design Decisions
+## Authentication and Authorization
 
-1. **Zero Node-only dependencies in `worker/`:** Firebase ID tokens are verified via `crypto.subtle` against Google's public JWKs, and Neon connects via `@neondatabase/serverless` HTTP driver (`drizzle-orm/neon-http`), ensuring compatibility with Cloudflare Workers.
-2. **Strict Separation of Secrets:** `DATABASE_URL`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, and `ADMIN_EMAIL` remain server-side only. Only public Firebase web SDK config (`VITE_FIREBASE_*`) is exposed to Vite.
-3. **Publishing & Privacy Boundary:** Public endpoints query only `publication_status = 'published'` and `is_visible = true` rows. Drafts, unpublished items, contact inbox messages, and private media remain strictly behind `requireAdminAuth`.
-4. **Original Media Preservation:** Images uploaded through `/admin/media` go directly to Firebase Storage without resizing or recompression. Neon stores file metadata, natural dimensions, alt text, and captions.
+- Neon Managed Better Auth owns email/password accounts, sessions, password resets, and email verification.
+- The frontend uses the `@neon/auth` client through the Worker’s same-origin `/api/auth` proxy. This avoids depending on third-party cookies between the app domain and Neon Auth.
+- The Worker verifies JWT signatures using Neon Auth’s EdDSA JWKS, validates issuer, audience, expiry, issue time, and verified email, then compares the email against the server-side `ADMIN_EMAIL` allowlist.
+- A signed-in user is not automatically an administrator. All CMS routes still pass through `requireAdminAuth`.
+- Public sign-up should be disabled after the initial administrator account is created.
+
+## Media and Privacy
+
+- The `brilina-portfolio-media` Neon Object Storage bucket remains private.
+- Uploads are sent to the Worker as multipart form data. The Worker validates file type and size, writes the original bytes to the S3-compatible bucket, and stores metadata in `media_assets`.
+- Public media is delivered by `/api/public/media/:id`. The Worker checks that the database row is marked `public` before reading the object.
+- Private media is returned to authenticated administrators as a presigned download URL with a one-hour expiry.
+- The Worker never exposes S3 credentials to the browser.
+
+## Data Boundaries
+
+- Public APIs return published/visible portfolio data only.
+- Draft content, private media metadata, contact inbox messages, and administrative mutations remain protected by `requireAdminAuth`.
+- Neon Auth manages its own authentication schema; portfolio content remains in the Drizzle-managed application schema.
+- Database URLs, Neon Auth upstream/JWKS URLs, administrator allowlist, and S3 credentials are server-side configuration only.

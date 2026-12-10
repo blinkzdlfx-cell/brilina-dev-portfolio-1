@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - feat/neon-better-auth-object-storage
+      - feat/neon-auth-storage-migration
   pull_request:
     branches:
       - main
@@ -34,6 +34,8 @@ jobs:
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
 
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
@@ -49,3 +51,5 @@ jobs:
 
       - name: Cloudflare Worker deployment dry run
         run: npx --yes wrangler@4 deploy --dry-run --outdir=.wrangler/deploy
+
+

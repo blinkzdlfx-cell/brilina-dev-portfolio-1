@@ -14,7 +14,7 @@ import type {
 export interface HealthStatus {
   ok: boolean;
   neonConnected: boolean;
-  firebaseServerConfigured: boolean;
+  neonAuthConfigured: boolean;
   environment: string;
 }
 
