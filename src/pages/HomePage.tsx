@@ -142,33 +142,17 @@ export function HomePage() {
                     </div>
                     <div className="border-t border-[var(--border-subtle)] pt-4">
                       <p className="text-xs font-medium text-[var(--text-muted)]">
-                        Reference Portfolio Works
+                        How We Build
                       </p>
-                      <ul className="mt-2 space-y-2 text-sm text-[var(--text-secondary)]">
-                        <li className="flex items-center justify-between">
-                          <span>Beulah Foods</span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            E-Commerce
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between">
-                          <span>Your Portion</span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            Flutter / Dart
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between">
-                          <span>NELPRITAD CLIENTS</span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            Apps Script
-                          </span>
-                        </li>
-                      </ul>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        Thoughtful interfaces, dependable application logic, and practical
+                        technology choices—shaped around the people and problems each product serves.
+                      </p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-muted)]">
-                    <span>Reference builds · Production portfolio</span>
+                    <span>Web · Mobile · Workflow solutions</span>
                     <Link
                       to="/projects"
                       className="font-medium text-[var(--accent)] hover:underline"
@@ -357,7 +341,7 @@ export function HomePage() {
             <Button asChild size="lg">
               <Link to="/contact">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>{hp?.contactCtaLabel || 'Contact Brilina'}</span>
+                <span>{hp?.contactCtaLabel || 'Contact Brilina Dev'}</span>
               </Link>
             </Button>
           </div>
