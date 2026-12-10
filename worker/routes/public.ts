@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import * as schema from '../../db/schema/index';
 import { contactSubmissionSchema } from '../../shared/validation';
-import { getDb, isDatabaseConfigured, isFirebaseServerConfigured } from '../lib/db';
+import { getDb, isDatabaseConfigured, isNeonAuthConfigured } from '../lib/db';
 import { hashClientIp, SlidingWindowRateLimiter } from '../lib/security';
 import {
   getPublicCredentialsData,
@@ -27,7 +27,7 @@ publicRoutes.get('/health', (c) => {
   return c.json({
     ok: true,
     neonConnected: isDatabaseConfigured(c.env),
-    firebaseServerConfigured: isFirebaseServerConfigured(c.env),
+    neonAuthConfigured: isNeonAuthConfigured(c.env),
     environment: c.env.ENVIRONMENT || 'preview',
   });
 });
