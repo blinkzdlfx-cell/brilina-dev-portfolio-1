@@ -15,7 +15,7 @@ export function AdminOverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Dashboard — Brilina CMS';
+    document.title = 'Dashboard — Brilina Dev Admin';
     let active = true;
     getFreshToken()
       .then((token) => adminApi.dashboard(token))
