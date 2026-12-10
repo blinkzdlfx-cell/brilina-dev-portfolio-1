@@ -10,11 +10,6 @@ import {
   FeedbackBanner,
 } from '../../features/admin/AdminShared';
 import { useAuth } from '../../hooks/useAuth';
-import {
-  deleteFirebaseStorageFile,
-  isFirebaseClientConfigured,
-  uploadOriginalPortfolioFile,
-} from '../../lib/firebase';
 import { formatFileSize } from '../../lib/utils';
 import { adminApi } from '../../services/api';
 import type { MediaAssetItem } from '../../types/portfolio';
@@ -57,8 +52,20 @@ export function AdminMediaPage() {
     e.target.value = '';
     if (!file) return;
 
-    if (!isFirebaseClientConfigured()) {
-      setError('Firebase Storage is not configured yet.');
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/avif',
+      'image/svg+xml',
+      'application/pdf',
+    ];
+    if (!allowedTypes.includes(file.type)) {
+      setError('Choose a JPEG, PNG, WebP, AVIF, SVG, or PDF file.');
+      return;
+    }
+    if (file.size < 1 || file.size > 25 * 1024 * 1024) {
+      setError('Files must be between 1 byte and 25 MB.');
       return;
     }
 
@@ -68,16 +75,26 @@ export function AdminMediaPage() {
     setSuccess(null);
 
     try {
-      // Uploads original untouched file directly to Firebase Storage
-      const uploaded = await uploadOriginalPortfolioFile(file, visibility, setProgress);
       const token = await getFreshToken();
-      await adminApi.registerMedia(token, {
-        ...uploaded,
-        thumbnailUrl: null,
-        altText: file.name.replace(/\.[^.]+$/, ''),
-        caption: '',
-      });
-      setSuccess(`Uploaded original file "${file.name}" (${formatFileSize(file.size)}).`);
+      const form = new FormData();
+      form.append('file', file);
+      form.append('visibility', visibility);
+      form.append('altText', file.name.replace(/\.[^.]+$/, ''));
+      form.append('caption', '');
+
+      if (file.type.startsWith('image/')) {
+        try {
+          const bitmap = await createImageBitmap(file);
+          form.append('width', String(bitmap.width));
+          form.append('height', String(bitmap.height));
+          bitmap.close();
+        } catch {
+          // Dimensions are optional; the original file is still uploaded unchanged.
+        }
+      }
+
+      await adminApi.uploadMedia(token, form, setProgress);
+      setSuccess(`Uploaded original file "${file.name}" (${formatFileSize(file.size)}) to Neon Object Storage.`);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -111,10 +128,11 @@ export function AdminMediaPage() {
     try {
       const token = await getFreshToken();
       const res = await adminApi.deleteMedia(token, item.id);
-      if (res.deletedStoragePath) {
-        await deleteFirebaseStorageFile(res.deletedStoragePath).catch(() => null);
-      }
-      setSuccess(`Removed "${item.originalFileName}".`);
+      setSuccess(
+        res.storageCleanupPending
+          ? `Removed "${item.originalFileName}" from the library. Object cleanup needs a retry.`
+          : `Removed "${item.originalFileName}" from Neon Object Storage.`
+      );
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to delete media.');
@@ -125,7 +143,7 @@ export function AdminMediaPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Media Library"
-        description="Uploads untouched original files directly to Firebase Storage and stores metadata in Neon."
+        description="Uploads original files to private Neon Object Storage; public assets are delivered through the Cloudflare Worker."
       />
       <FeedbackBanner error={error} success={success} />
 
@@ -218,7 +236,7 @@ export function AdminMediaPage() {
                   size="sm"
                   onClick={() => {
                     void navigator.clipboard?.writeText(item.downloadUrl);
-                    setSuccess('Copied asset URL to clipboard.');
+                    setSuccess(item.visibility === 'private' ? 'Copied a temporary private download URL (valid for 1 hour).' : 'Copied public asset URL.');
                   }}
                 >
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
