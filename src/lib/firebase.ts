@@ -93,7 +93,7 @@ export async function signInFirebaseAdmin(email: string, password: string): Prom
 export async function sendFirebasePasswordReset(email: string): Promise<void> {
   const auth = getFirebaseAuth();
   if (!auth) {
-    throw new Error('Firebase client configuration is not set yet.');
+    throw new Error('Administrator sign-in is temporarily unavailable. Please try again later.');
   }
   await sendPasswordResetEmail(auth, email.trim());
 }
