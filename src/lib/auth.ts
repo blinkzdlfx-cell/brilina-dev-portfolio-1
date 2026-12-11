@@ -1,8 +1,10 @@
 import { createAuthClient } from '@neon/auth';
 
-const configuredAuthUrl = import.meta.env.VITE_NEON_AUTH_URL?.trim();
-const browserOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
-const authUrl = new URL(configuredAuthUrl || '/api/auth', browserOrigin).toString();
+// Keep authentication same-origin so the browser always uses the Cloudflare
+// Worker proxy, which forwards requests and scopes session cookies to this site.
+// A VITE_NEON_AUTH_URL override can bypass that proxy and break production auth
+// when the Neon Auth hostname differs from the portfolio's custom domain.
+const authUrl = '/api/auth';
 
 export const authClient = createAuthClient(authUrl);
-export const isNeonAuthClientConfigured = Boolean(configuredAuthUrl);
+export const isNeonAuthClientConfigured = true;
