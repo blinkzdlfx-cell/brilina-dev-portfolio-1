@@ -48,6 +48,22 @@ app.all('/api/auth/*', async (c) => {
   const incomingUrl = new URL(c.req.url);
   const authPath = incomingUrl.pathname.replace(/^\/api\/auth(?=\/|$)/, '') || '/';
   const targetUrl = `${baseUrl.replace(/\/+$/, '')}${authPath}${incomingUrl.search}`;
+  // During the temporary bootstrap window, only the configured administrator
+  // email may use the public email sign-up endpoint.
+  if (c.req.method === 'POST' && authPath === '/sign-up/email') {
+    const allowedEmail = c.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const signupBody = await c.req.raw.clone().json().catch(() => null) as { email?: unknown } | null;
+    const requestedEmail = typeof signupBody?.email === 'string'
+      ? signupBody.email.trim().toLowerCase()
+      : '';
+    if (!allowedEmail || requestedEmail !== allowedEmail) {
+      return c.json(
+        { error: 'This registration endpoint is reserved for the configured administrator.', code: 'SIGNUP_NOT_ALLOWED' },
+        403
+      );
+    }
+  }
+
   const headers = new Headers(c.req.raw.headers);
   headers.delete('host');
   headers.set('origin', c.req.header('origin') || incomingUrl.origin);
