@@ -50,7 +50,7 @@ export function TemporaryAdminRegistrationPage() {
   const handleVerify = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
-    if (!/^\\d{6}$/.test(verificationCode.trim())) {
+    if (!/^\d{6}$/.test(verificationCode.trim())) {
       setError('Enter the six-digit verification code sent to your email.');
       return;
     }
@@ -121,7 +121,7 @@ export function TemporaryAdminRegistrationPage() {
             <form onSubmit={handleVerify} className="mt-6 space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="verification-code">Email verification code</Label>
-                <Input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} required />
+                <Input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} required />
               </div>
               {error && <div role="alert" className="rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive)]/10 p-3 text-xs text-[var(--destructive)] leading-relaxed">{error}</div>}
               <Button type="submit" className="w-full" disabled={submitting || verificationCode.length !== 6}>
