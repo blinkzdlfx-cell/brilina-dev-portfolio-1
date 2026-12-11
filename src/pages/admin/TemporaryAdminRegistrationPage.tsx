@@ -57,11 +57,25 @@ export function TemporaryAdminRegistrationPage() {
 
     setSubmitting(true);
     try {
-      const result = await authClient.emailOtp.verifyEmail({
-        email: email.trim().toLowerCase(),
-        otp: verificationCode.trim(),
+      const response = await fetch('/api/auth/email-otp/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          otp: verificationCode.trim(),
+        }),
       });
-      if (result.error) throw new Error(result.error.message || 'Email verification failed.');
+      const result = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        error?: { message?: string } | string;
+      };
+      if (!response.ok) {
+        const message = typeof result.error === 'string'
+          ? result.error
+          : result.error?.message || result.message || 'Email verification failed.';
+        throw new Error(message);
+      }
 
       await signIn(email.trim().toLowerCase(), password);
       setStep('complete');
